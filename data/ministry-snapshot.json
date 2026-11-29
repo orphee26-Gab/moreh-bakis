@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-15T12:31:44.521Z",
+  "generatedAt": "2026-11-29T13:58:26.917Z",
   "sources": {
     "math": {
       "url": "https://pop.education.gov.il/tchumey_daat/matmatika/chativa-elyona/teaching-mathematics/new-curriculum/",
@@ -406,9 +406,9 @@
           "length": 320611
         },
         "https://meyda.education.gov.il/files/Pop/0files/matmatika/Chativa-Elyona/new-curriculum/bagrut-questions-new.pdf": {
-          "etag": "\"5efda27d623db1:0\"",
-          "lastModified": "Tue, 10 Sep 2024 09:19:08 GMT",
-          "length": 1936065
+          "etag": null,
+          "lastModified": null,
+          "length": 3991
         },
         "https://meyda.education.gov.il/files/Pop/0files/matmatika/Chativa-Elyona/new-curriculum/correlation-prediction-12.pdf": {
           "etag": "\"8c9af6ee3fbdb1:0\"",
