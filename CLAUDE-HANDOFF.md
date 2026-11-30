@@ -12,6 +12,11 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - `docs/espace-profs-methode.md` : la méthode de correction dans l'écriture du prof (demande de Gabriel du 21/10), décrite pour être reportée dans l'appli.
   **À valider par Gabriel.**
 
+## En attente le 30/11 : protéger le projet avant la bêta
+
+- Gabriel veut protéger la source du projet. Plan proposé par Claude (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
+- **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
+
 ## Fait le 26/11 : barème de biologie, notation par items
 
 - `data/baremes/biologie-9-matieres-organiques.json` : contrôle de כיתה ט (matières organiques, glucides, lipides), 8 parties, 110 points déduits de la copie B. Format décrit dans `data/SCHEMA.md` (`"gradingType": "items"`).
