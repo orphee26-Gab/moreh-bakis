@@ -12,6 +12,11 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - `docs/espace-profs-methode.md` : la méthode de correction dans l'écriture du prof (demande de Gabriel du 21/10), décrite pour être reportée dans l'appli.
   **À valider par Gabriel.**
 
+## Le 30/11 : plan sur 6 mois adopté par Gabriel
+
+- À suivre à la lettre. Dates clés : feu vert 1 le 31/12/2026, feu vert 2 le 28/02/2027, fin le 31/05/2027. Le détail est dans un document privé de Gabriel, hors de ce dépôt public.
+- Rappels programmés côté Claude : 10/12, 21/12, 03/01, 01/02, 14/02, 01/03, 25/03, 02/05, 17/05.
+
 ## En attente le 30/11 : protéger le projet avant la bêta
 
 - Gabriel veut protéger la source du projet. Plan proposé par Claude (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
