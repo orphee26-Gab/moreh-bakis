@@ -111,6 +111,26 @@ Ce que l'outil doit savoir faire :
 
 Questions ouvertes pour Gabriel (à poser à la prof) : le « 33 » imprimé pour la partie A (3 × 13 = 39), le total sur 110 et l'écart de 5 points de la copie A.
 
+## Ranger les copies par matière, classe et élève (décision de Gabriel du 01/12/2026)
+
+Le prof envoie des copies de plusieurs matières et de plusieurs classes, souvent en vrac. L'outil doit :
+- **Classer chaque page** par matière, puis par classe, puis par élève, et garder ensemble les pages d'un même élève.
+- **Désigner l'élève par un code** : la classe suivie d'un numéro (ח׳4-01, ח׳4-02…). Le nom lu sur la copie n'est ni affiché ni enregistré ; seul le prof fait le lien entre le code et l'élève. Classe absente de la copie : X-01, X-02…
+- **Repérer les doublons** : une photo déjà reçue peut revenir sous un autre nom de fichier. L'outil compare les images, pas les noms.
+- **Rassembler une copie arrivée en plusieurs fois** avant de calculer le total.
+
+## Réponses rédigées sans barème écrit (géographie, lot du 01/12/2026)
+
+Cinq copies de géographie de ח׳4 (brises de mer et de terre, désert d'ombre pluviométrique, humidité de l'air), dont deux seulement portent une note. Copies et clé de correction dans la mémoire OCR privée.
+
+Ce que l'outil doit savoir faire :
+- **Déduire la clé** de la copie la mieux notée et des remarques du prof sur les autres (ici « חסר » : le mécanisme des pressions manque ; « לא מדויק » : le désert est placé sur la montagne au lieu de derrière).
+- **Ne pas inventer de note** : sans note visible, l'outil propose une correction et demande la note au prof.
+- **Distinguer l'encre du prof de celle de l'élève** quand les deux écrivent au stylo bleu : par la place (la marge), la forme (coche, note entourée) et les mots.
+- **Lire le recto verso sur papier fin** : ignorer le texte vu à l'envers, mais s'en servir pour apparier les deux faces d'une même feuille.
+- **Ne pas noter** les questions recopiées, les renvois au manuel, les titres décorés ni le surlignage ; **lire un schéma** avec les mots qui l'entourent.
+- **Se méfier des chiffres manuscrits** (un 1 qui ressemble à un ש) et des questions traitées dans le désordre.
+
 ## Notes pour le report dans l'appli GitHub
 
 - Route `#/teacher`, accessible depuis le profil.

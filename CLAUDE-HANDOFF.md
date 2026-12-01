@@ -1,6 +1,6 @@
 # Côté Claude — point d'étape
 
-Dernière mise à jour : **25 novembre 2026**.
+Dernière mise à jour : **1er décembre 2026**.
 
 Depuis le 12 novembre 2026, Claude écrit directement dans ce dépôt, avec l'accord de Gabriel.
 À chaque séance, Claude commence par un `git pull` et lit HANDOFF.md et DECISIONS.md.
@@ -11,6 +11,12 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - `reference/claude-version/` : la version Claude de l'appli, avec l'**espace profs** complet (voir le README du dossier).
 - `docs/espace-profs-methode.md` : la méthode de correction dans l'écriture du prof (demande de Gabriel du 21/10), décrite pour être reportée dans l'appli.
   **À valider par Gabriel.**
+
+## Fait le 01/12 : copies rangées par matière, classe et élève
+
+- Mémoire OCR privée : 73 copies sur 100. Chaque copie a un code d'élève (classe + numéro, ex. ח׳4-01), jamais le nom ; un index par matière, classe et élève (lot 7).
+- Ce que l'outil doit savoir faire : `docs/espace-profs-methode.md`, sections « Ranger les copies… » et « Réponses rédigées sans barème écrit ».
+- **Pour Hermes :** l'espace profs, quand il sera reconstruit, doit grouper les copies par matière, classe et élève, avec ces codes ; aucun nom d'élève à l'écran ni dans le stockage.
 
 ## Le 30/11 : plan sur 6 mois adopté par Gabriel
 
