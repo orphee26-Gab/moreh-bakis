@@ -1,8 +1,8 @@
 # Espace profs — méthode de correction dans l'écriture du prof
 
-**Statut : proposition de Claude, à valider par Gabriel avant d'être reportée dans l'appli.**
-Elle reprend la demande de Gabriel du 21/10/2026 et décrit ce qui tourne déjà dans la version Claude
-(`reference/claude-version/index.html`, entrée par `#teacher`).
+**Statut : proposition de l'assistant web, à valider par Gabriel avant d'être reportée dans l'appli.**
+Elle reprend la demande de Gabriel du 21/10/2026 et décrit ce qui tourne déjà dans la version web
+(la version web de référence (copie privée dans le dossier Drive partagé avec Hermes, hors du dépôt), entrée par `#teacher`).
 
 ## La demande de Gabriel (21/10/2026)
 
@@ -27,7 +27,7 @@ avec les corrections écrites dans son écriture à lui.
 4. **Sans imprimante** : le prof peut écrire chaque caractère à l'écran (doigt ou stylet). Une lettre ratée se refait en touchant sa case.
 5. Choix de la couleur du stylo : rouge, bleu, vert ou noir.
 
-L'écriture est stockée **uniquement dans le navigateur du prof** (clé `moreh-bakis-teacher-v1` dans la version Claude).
+L'écriture est stockée **uniquement dans le navigateur du prof** (clé `moreh-bakis-teacher-v1` dans la version web).
 
 Test réalisé : page remplie avec une police, puis « photographiée » de travers, avec de l'ombre → 80 caractères sur 80 reconnus.
 **Pas encore testé avec une vraie page manuscrite.**
@@ -155,8 +155,8 @@ Premier cas, histoire de ח׳5 (lot du 01/12) : barème `data/baremes/histoire-8
 ## Notes pour le report dans l'appli GitHub
 
 - Route `#/teacher`, accessible depuis le profil.
-- Appels d'IA par `js/ai.js` et le serveur Cloudflare (jamais de clé dans le navigateur) ; modèle **Sonnet** pour la correction.
-- Le serveur plafonne les réponses à **2 400 jetons** : la version Claude en demande 3 000 par page → passer à 2 400.
+- Appels d'IA par `js/ai.js` et le serveur Cloudflare (jamais de clé dans le navigateur) ; modèle **précis** pour la correction.
+- Le serveur plafonne les réponses à **2 400 jetons** : la version web en demande 3 000 par page → passer à 2 400.
 - Images : réduire chaque page à 1 568 px de côté, en JPEG à 85 % (environ 300 Ko, sous la limite de 4 Mo du serveur).
 - Bibliothèques à charger seulement quand on en a besoin (cdnjs) : jsPDF 2.5.1 et pdf.js 3.11.174.
 - Textes en hébreu et en français dans `i18n/` (vérifier avec `node scripts/check-i18n.mjs`).

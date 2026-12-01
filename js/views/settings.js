@@ -8,7 +8,7 @@ import { chat, aiReady } from '../ai.js';
 import { deviceVoices, speak, stopSpeaking, elevenVoices, elevenSearchHebrew, elevenAddShared, unlockAudio, sttSupported } from '../voice.js';
 
 const go = (h) => { location.hash = h; };
-const MODELS = [['claude-haiku-4-5', 'Haiku 4.5'], ['claude-sonnet-4-6', 'Sonnet 4.6'], ['claude-opus-4-6', 'Opus 4.6']];
+const MODELS = () => [['claude-haiku-4-5', t('set.ai.m.fast')], ['claude-sonnet-4-6', t('set.ai.m.precise')], ['claude-opus-4-6', t('set.ai.m.max')]];
 // Choix exclusif : contrôle segmenté (valeur, libellé déjà échappé).
 const seg = (items, cur, attr) => `<div class="seg">${items.map(([v, label]) => `<button class="${String(v) === String(cur) ? 'on' : ''}" data-${attr}="${v}" aria-pressed="${String(v) === String(cur)}">${label}</button>`).join('')}</div>`;
 const opts = (list, cur) => list.map(([v, n]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
@@ -30,8 +30,8 @@ function draw(root) {
       ${mode === 'key' ? `<div class="field"><label for="aikey">${t('set.ai.key')}</label><input class="inp" id="aikey" type="password" dir="ltr" placeholder="sk-ant-..." value="${esc(S.ai.key)}" autocomplete="off"></div><div class="warn">${icon('info')}<span>${t('set.ai.keynote')}</span></div>` : ''}
       ${mode === 'proxy' ? `<div class="field"><label for="aiurl">${t('set.ai.url')}</label><input class="inp" id="aiurl" dir="ltr" placeholder="https://..." value="${esc(S.ai.proxyUrl)}"></div><div class="${S.ai.proxyUrl ? 'ok' : 'warn'}">${icon(S.ai.proxyUrl ? 'circle-check' : 'info')}<span>${t(S.ai.proxyUrl ? 'set.ai.freeserver' : 'set.ai.noserver')}</span></div>` : ''}
       ${mode === 'demo' ? `<p class="small muted gap">${t('set.ai.demonote')}</p>` : ''}
-      <div class="field"><label>${t('set.ai.model')}</label><select class="inp" id="model" dir="ltr">${opts(MODELS, S.ai.model)}</select></div>
-      <div class="field"><label>${t('set.ai.vision')}</label><select class="inp" id="vmodel" dir="ltr">${opts(MODELS, S.ai.visionModel)}</select></div>
+      <div class="field"><label>${t('set.ai.model')}</label><select class="inp" id="model">${opts(MODELS(), S.ai.model)}</select></div>
+      <div class="field"><label>${t('set.ai.vision')}</label><select class="inp" id="vmodel">${opts(MODELS(), S.ai.visionModel)}</select></div>
       <button class="btn secondary block" id="aitest">${t('set.ai.test')}</button><div id="aires" class="gap" dir="auto" aria-live="polite"></div></div>
 
     <div class="sec"><h3>${t('set.voice')}</h3>

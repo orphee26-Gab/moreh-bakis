@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Synchronisation du dépôt entre les deux assistants (Claude et Hermes) : tirer, vérifier, enregistrer, envoyer.
+// Synchronisation du dépôt entre les deux assistants (l'assistant web et Hermes) : tirer, vérifier, enregistrer, envoyer.
 //
 //   node scripts/sync.mjs pull              début de séance : tire ce que l'autre a envoyé et le résume
 //   node scripts/sync.mjs push "message"    enregistre tout, refuse d'envoyer un secret, tire, envoie
 //   node scripts/sync.mjs status            où en sont ce dossier et GitHub
 //
-// ASSISTANT=Claude (par défaut : Hermes) : nom placé devant le message d'enregistrement.
+// ASSISTANT=Web (par défaut : Hermes) : nom placé devant le message d'enregistrement.
 // Ne force jamais. En cas de conflit avec le travail de l'autre assistant, rien n'est écrasé et rien n'est envoyé.
 // Codes de sortie : 0 réussi · 1 refusé (secret, fichier interdit, changements non enregistrés, réseau…) · 2 conflit.
 import { spawnSync } from 'node:child_process';
@@ -26,7 +26,7 @@ const USAGE = [
 // ---- Garde-fou : ce qui ne doit jamais entrer dans ce dépôt public ----------------------------------------------
 
 const SECRETS = [
-  ['clé Anthropic', /sk-ant-[A-Za-z0-9_-]{20,}/g],
+  ['clé du fournisseur d’IA', /sk-ant-[A-Za-z0-9_-]{20,}/g],
   ['clé ElevenLabs', /\bsk_[a-f0-9]{40,}\b/g],
   ['jeton GitHub', /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b/g],
   ['clé AWS', /\bAKIA[0-9A-Z]{16}\b/g],
@@ -168,12 +168,12 @@ function pull() {
       for (const l of added) say(`   ${l.slice(1)}`);
     }
     const touched = lines(git('diff', '--name-only', before, 'HEAD').out);
-    const states = ['HANDOFF.md', 'CLAUDE-HANDOFF.md'].filter((f) => touched.includes(f));
+    const states = ['HANDOFF.md', 'HANDOFF-WEB.md'].filter((f) => touched.includes(f));
     if (states.length) say(`\n🔔 À relire : ${states.join(', ')}`);
   }
   const ahead = count(git('rev-list', '--count', `origin/${BRANCH}..HEAD`).out);
   if (ahead) say(`\n↑ ${ahead} enregistrement(s) local(aux) pas encore envoyé(s).`);
-  say('\n📖 Début de séance : lire HANDOFF.md, CLAUDE-HANDOFF.md et DECISIONS.md.');
+  say('\n📖 Début de séance : lire HANDOFF.md, HANDOFF-WEB.md et DECISIONS.md.');
 }
 
 function push(message) {

@@ -24,8 +24,8 @@ Limite importante pour la voix : une voix produite sur le Mac ne peut pas dire l
 - **Image to Prompt**, **Ideoprompt** : écrivent des consignes pour Ideogram, un service payant.
 - **TripoSplat**, **Texturizer**, **AI4AnimationPy**, **Overworld** : 3D et mondes virtuels.
 - **DramaBox** : voix très expressive, mais langues non indiquées (hébreu non confirmé) et machine lourde (environ 24 Go de mémoire graphique en usage continu).
-- **ds4-webui** : modèle de langage local ; l'appli utilise déjà Claude par son serveur.
-- **Odysseus** : espace de travail IA local (licence AGPL, gratuit), qui ferait double emploi avec Claude et Hermes.
+- **ds4-webui** : modèle de langage local ; l'appli utilise déjà l'assistant web par son serveur.
+- **Odysseus** : espace de travail IA local (licence AGPL, gratuit), qui ferait double emploi avec l'assistant web et Hermes.
 - **SearXNG** : moteur de recherche privé ; il ne sert pas à l'appli.
 - **Stripper** : retire les métadonnées des photos. L'appli le fait déjà : `fileToJpeg` dans `js/ai.js` redessine chaque photo avant l'envoi, ce qui supprime les métadonnées (lieu, appareil).
 - **Euphony** : sessions Codex.

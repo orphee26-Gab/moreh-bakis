@@ -1,5 +1,5 @@
 // Tests de la synchronisation entre assistants (scripts/sync.mjs), dans des dépôts jetables : un « GitHub » local
-// et une copie de travail pour Hermes, une pour Claude. Pas de réseau ; rien ne touche au vrai dépôt.
+// et une copie de travail pour Hermes, une pour Web. Pas de réseau ; rien ne touche au vrai dépôt.
 // Lancer : node --test scripts/test-sync.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ const SYNC = path.join(path.dirname(fileURLToPath(import.meta.url)), 'sync.mjs')
 
 // Fausses valeurs fabriquées à l'exécution : ce fichier ne contient lui-même aucune valeur qui ressemble à un secret.
 const FAKE = {
-  anthropic: ['sk-ant', 'api03', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefgh'].join('-'),
+  providerKey: ['sk-ant', 'api03', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefgh'].join('-'),
   github: ['ghp', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].join('_'),
   pem: ['-----BEGIN', 'RSA PRIVATE KEY-----'].join(' '),
   eleven: ['sk', 'a1b2c3d4e5f6'.repeat(4)].join('_'),
@@ -30,11 +30,11 @@ const diffOf = (file, ...rows) => [
 // ---- Le garde-fou, sans git ------------------------------------------------------------------------------------
 
 test('garde-fou : repère les secrets (bon fichier, bonne ligne) sans jamais répéter leur valeur', () => {
-  const r = scanDiff(diffOf('notes.md', 'une ligne ordinaire', `clé : ${FAKE.anthropic}`, `jeton : ${FAKE.github}`,
+  const r = scanDiff(diffOf('notes.md', 'une ligne ordinaire', `clé : ${FAKE.providerKey}`, `jeton : ${FAKE.github}`,
     FAKE.pem, `ELEVEN = ${FAKE.eleven}`, `aws ${FAKE.aws}`, FAKE.password));
   assert.deepEqual(r.secrets.map((s) => s.line), [2, 3, 4, 5, 6, 7]);
   assert.deepEqual(r.secrets.map((s) => s.label), [
-    'clé Anthropic', 'jeton GitHub', 'clé privée', 'clé ElevenLabs', 'clé AWS', 'mot de passe ou jeton écrit en clair']);
+    'clé du fournisseur d’IA', 'jeton GitHub', 'clé privée', 'clé ElevenLabs', 'clé AWS', 'mot de passe ou jeton écrit en clair']);
   assert.ok(r.secrets.every((s) => s.file === 'notes.md'));
   const dump = JSON.stringify(r);
   for (const v of Object.values(FAKE)) assert.ok(!dump.includes(v));
@@ -43,8 +43,8 @@ test('garde-fou : repère les secrets (bon fichier, bonne ligne) sans jamais ré
 test('garde-fou : numéros de ligne justes dans un diff à plusieurs blocs, seules les lignes ajoutées comptent', () => {
   const diff = [
     'diff --git a/a.js b/a.js', '--- a/a.js', '+++ b/a.js',
-    '@@ -3,1 +3,0 @@', `-const ancien = "${FAKE.anthropic}";`,
-    '@@ -10,0 +10,2 @@', '+const x = 1;', `+const y = "${FAKE.anthropic}";`,
+    '@@ -3,1 +3,0 @@', `-const ancien = "${FAKE.providerKey}";`,
+    '@@ -10,0 +10,2 @@', '+const x = 1;', `+const y = "${FAKE.providerKey}";`,
     'diff --git a/b.js b/b.js', '--- a/b.js', '+++ b/b.js',
     '@@ -1 +1 @@', '-ancien', `+++ ceci est une ligne ajoutée qui commence par deux plus ${FAKE.github}`,
   ].join('\n');
@@ -56,11 +56,11 @@ test('garde-fou : ignore les fausses valeurs, les lignes marquées et le code or
   const r = scanDiff(diffOf('src.js',
     "const KEY = 'sk-ant-api03-TESTKEY_abcdefghijklmnopqrstuvwxyz0123456789';",
     "const CLE = 'sk-ant-api03-CLE-FACTICE-POUR-TESTER-LE-FORMAT-0000000000';",
-    `const ok = '${FAKE.anthropic}'; // sync-ignore`,
+    `const ok = '${FAKE.providerKey}'; // sync-ignore`,
     '<input placeholder="sk-ant-...">',
     'const max_tokens = 2400; const tokens = 12;',
     "const token = process.env.TOKEN; const apiKey = i.value.trim();",
-    'wrangler secret put ANTHROPIC_API_KEY'));
+    'wrangler secret put AI_API_KEY'));
   assert.deepEqual(r.secrets, []);
 });
 
@@ -82,7 +82,7 @@ test('garde-fou : une ligne énorme est examinée vite', () => {
 test('fichiers interdits : .env, clés, bases de données, dossiers d\'élèves — mais pas .env.example', () => {
   const bad = blockedPaths(['.env', 'server/.env.local', 'cle.pem', 'a/b/sauvegarde.sqlite', 'data/students/liste.csv',
     'copies/copie1.jpg', 'Élèves/notes.csv', 'scan/page1.png', '.env.example', 'docs/copies.md', 'scripts/scanner.mjs',
-    'js/views/study.js', 'reference/claude-version/index.html']);
+    'js/views/study.js', 'reference/web/index.html']);
   assert.deepEqual(bad.map((b) => b.file), ['.env', 'server/.env.local', 'cle.pem', 'a/b/sauvegarde.sqlite',
     'data/students/liste.csv', 'copies/copie1.jpg', 'Élèves/notes.csv', 'scan/page1.png']);
 });
@@ -121,7 +121,7 @@ function sandbox() {
   git(seed, 'commit', '-q', '-m', 'départ');
   git(seed, 'push', '-q', 'origin', 'main');
   return {
-    dir, remote, write, hermes: work('hermes'), claude: work('claude'),
+    dir, remote, write, hermes: work('hermes'), web: work('web'),
     show: (file) => git(remote, 'show', `main:${file}`),
     subject: () => git(remote, 'log', '-1', '--format=%s', 'main'),
     done: () => fs.rmSync(dir, { recursive: true, force: true }),
@@ -147,32 +147,32 @@ test('envoyer puis recevoir : le travail d\'un assistant arrive chez l\'autre, a
   assert.match(a.out, /✅ Envoyé sur GitHub/);
   assert.equal(sb.subject(), '[Hermes] Ajout des notes');
 
-  const b = sync(sb.claude, ['pull'], { ASSISTANT: 'Claude' });
+  const b = sync(sb.web, ['pull'], { ASSISTANT: 'Web' });
   assert.equal(b.code, 0, b.out);
   assert.match(b.out, /Reçu de l'autre côté/);
   assert.match(b.out, /\[Hermes\] Ajout des notes/);
-  assert.equal(fs.readFileSync(path.join(sb.claude, 'notes.md'), 'utf8'), 'bonjour\n');
+  assert.equal(fs.readFileSync(path.join(sb.web, 'notes.md'), 'utf8'), 'bonjour\n');
 
-  assert.match(sync(sb.claude, ['pull']).out, /Rien de nouveau/);
-  assert.match(sync(sb.claude, ['status']).out, /Tout est synchronisé/);
+  assert.match(sync(sb.web, ['pull']).out, /Rien de nouveau/);
+  assert.match(sync(sb.web, ['status']).out, /Tout est synchronisé/);
 }));
 
 test('le nom de l\'assistant n\'est pas ajouté deux fois', () => inSandbox((sb) => {
-  sb.write(sb.claude, 'a.md', 'a\n');
-  assert.equal(sync(sb.claude, ['push', '[Claude] Déjà préfixé'], { ASSISTANT: 'Claude' }).code, 0);
-  assert.equal(sb.subject(), '[Claude] Déjà préfixé');
+  sb.write(sb.web, 'a.md', 'a\n');
+  assert.equal(sync(sb.web, ['push', '[Web] Déjà préfixé'], { ASSISTANT: 'Web' }).code, 0);
+  assert.equal(sb.subject(), '[Web] Déjà préfixé');
 }));
 
 test('deux assistants ajoutent une ligne à DECISIONS.md en même temps : les deux lignes sont gardées', () => inSandbox((sb) => {
   const add = (root, line) => fs.appendFileSync(path.join(root, 'DECISIONS.md'), `${line}\n`);
   add(sb.hermes, '- 2026-11-12 — décision notée par Hermes');
   assert.equal(sync(sb.hermes, ['push', 'Décision Hermes']).code, 0);
-  add(sb.claude, '- 2026-11-12 — décision notée par Claude');
-  const r = sync(sb.claude, ['push', 'Décision Claude'], { ASSISTANT: 'Claude' });
+  add(sb.web, '- 2026-11-12 — décision notée par Web');
+  const r = sync(sb.web, ['push', 'Décision Web'], { ASSISTANT: 'Web' });
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /L'autre assistant avait envoyé entre-temps/);
   const text = sb.show('DECISIONS.md');
-  for (const part of ['première décision', 'notée par Hermes', 'notée par Claude']) assert.ok(text.includes(part), part);
+  for (const part of ['première décision', 'notée par Hermes', 'notée par Web']) assert.ok(text.includes(part), part);
   assert.ok(!text.includes('<<<<<<<'));
 }));
 
@@ -180,27 +180,27 @@ test('vrai conflit : rien n\'est écrasé ni envoyé, le dossier est remis en or
   const edit = (root, who) => fs.writeFileSync(path.join(root, 'HANDOFF.md'), `# État\n\nligne A\nligne B (${who})\nligne C\n`);
   edit(sb.hermes, 'Hermes');
   assert.equal(sync(sb.hermes, ['push', 'Modif Hermes']).code, 0);
-  edit(sb.claude, 'Claude');
-  const r = sync(sb.claude, ['push', 'Modif Claude'], { ASSISTANT: 'Claude' });
+  edit(sb.web, 'Web');
+  const r = sync(sb.web, ['push', 'Modif Web'], { ASSISTANT: 'Web' });
   assert.equal(r.code, 2, r.out);
   assert.match(r.out, /Conflit avec le travail de l'autre assistant dans : HANDOFF\.md/);
-  assert.ok(!fs.existsSync(path.join(sb.claude, '.git/rebase-merge')) && !fs.existsSync(path.join(sb.claude, '.git/rebase-apply')));
-  assert.equal(git(sb.claude, 'status', '--porcelain'), '');
-  assert.equal(git(sb.claude, 'log', '-1', '--format=%s'), '[Claude] Modif Claude');
-  assert.match(fs.readFileSync(path.join(sb.claude, 'HANDOFF.md'), 'utf8'), /ligne B \(Claude\)/);
+  assert.ok(!fs.existsSync(path.join(sb.web, '.git/rebase-merge')) && !fs.existsSync(path.join(sb.web, '.git/rebase-apply')));
+  assert.equal(git(sb.web, 'status', '--porcelain'), '');
+  assert.equal(git(sb.web, 'log', '-1', '--format=%s'), '[Web] Modif Web');
+  assert.match(fs.readFileSync(path.join(sb.web, 'HANDOFF.md'), 'utf8'), /ligne B \(Web\)/);
   assert.match(sb.show('HANDOFF.md'), /ligne B \(Hermes\)/);
-  assert.ok(!sb.show('HANDOFF.md').includes('Claude'));
+  assert.ok(!sb.show('HANDOFF.md').includes('Web'));
 }));
 
 test('secret : refus, rien d\'enregistré ni d\'envoyé, la valeur n\'est pas répétée', () => inSandbox((sb) => {
-  sb.write(sb.claude, 'notes/secret.md', `ma clé : ${FAKE.anthropic}\n`);
-  const r = sync(sb.claude, ['push', 'Notes'], { ASSISTANT: 'Claude' });
+  sb.write(sb.web, 'notes/secret.md', `ma clé : ${FAKE.providerKey}\n`);
+  const r = sync(sb.web, ['push', 'Notes'], { ASSISTANT: 'Web' });
   assert.equal(r.code, 1);
   assert.match(r.out, /ressemble à un secret/);
-  assert.match(r.out, /notes\/secret\.md:1 — clé Anthropic/);
-  assert.ok(!r.out.includes(FAKE.anthropic));
-  assert.equal(git(sb.claude, 'diff', '--cached', '--name-only'), '');
-  assert.equal(git(sb.claude, 'rev-list', '--count', 'HEAD'), '1');
+  assert.match(r.out, /notes\/secret\.md:1 — clé du fournisseur d’IA/);
+  assert.ok(!r.out.includes(FAKE.providerKey));
+  assert.equal(git(sb.web, 'diff', '--cached', '--name-only'), '');
+  assert.equal(git(sb.web, 'rev-list', '--count', 'HEAD'), '1');
   assert.equal(git(sb.remote, 'rev-list', '--count', 'main'), '1');
 }));
 
@@ -232,7 +232,7 @@ test('message obligatoire quand il y a quelque chose à enregistrer, inutile sin
   assert.equal(r.code, 1);
   assert.match(r.out, /Il faut un message/);
   assert.equal(git(sb.hermes, 'diff', '--cached', '--name-only'), '');
-  const ok = sync(sb.claude, ['push']);
+  const ok = sync(sb.web, ['push']);
   assert.equal(ok.code, 0, ok.out);
   assert.match(ok.out, /Rien de nouveau à enregistrer/);
 }));

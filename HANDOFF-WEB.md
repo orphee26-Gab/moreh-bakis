@@ -1,16 +1,23 @@
-# Côté Claude — point d'étape
+# Côté assistant web — point d'étape
 
-Dernière mise à jour : **1er décembre 2026**.
+Dernière mise à jour : **1er décembre 2026** (soir).
 
-Depuis le 12 novembre 2026, Claude écrit directement dans ce dépôt, avec l'accord de Gabriel.
-À chaque séance, Claude commence par un `git pull` et lit HANDOFF.md et DECISIONS.md.
+Depuis le 12 novembre 2026, l'assistant web écrit directement dans ce dépôt, avec l'accord de Gabriel.
+À chaque séance, l'assistant web commence par un `git pull` et lit HANDOFF.md et DECISIONS.md.
 Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichier à jour à la fin.
 
-## Ce que Claude ajoute dans ce dépôt
+## Ce que l'assistant web ajoute dans ce dépôt
 
-- `reference/claude-version/` : la version Claude de l'appli, avec l'**espace profs** complet (voir le README du dossier).
+- la version web de référence (copie privée dans le dossier Drive partagé avec Hermes, hors du dépôt) : la version web de l'appli, avec l'**espace profs** complet (voir le README du dossier).
 - `docs/espace-profs-methode.md` : la méthode de correction dans l'écriture du prof (demande de Gabriel du 21/10), décrite pour être reportée dans l'appli.
   **À valider par Gabriel.**
+
+## Fait le 01/12 : aucun nom d'IA dans l'application (règle de Gabriel)
+
+- Règle : aucun nom d'assistant, de modèle ou de fournisseur d'IA dans les dossiers, documents et écrans de l'application. « Hermes » peut rester.
+- Fait : documents nettoyés ; fichiers renommés `CONSIGNES.md` et `HANDOFF-WEB.md` ; version web de référence retirée du dépôt (copie privée dans le dossier Drive partagé avec Hermes) ; Réglages : « Rapide / Précis / Très précis » et « Clé d'IA ». 52 tests sur 52 passent.
+- **Pour Hermes :** les fichiers lus en début de séance sont maintenant `HANDOFF.md`, `HANDOFF-WEB.md` et `DECISIONS.md` (`sync.mjs` est à jour). L'assistant web signe ses envois `[Web]`. Ne plus écrire de nom de modèle ou de fournisseur d'IA dans le dépôt.
+- Reste (avec Gabriel, sur son Mac) : sortir du code les identifiants techniques du fournisseur et des modèles (adresse, en-tête, liste des modèles et clé dans des secrets Cloudflare ; l'appli n'envoie plus que « rapide » ou « précis » ; suppression du mode de test « Ma clé ») ; mettre à jour les scripts, les tests et la vérification hebdomadaire ; puis passer au nouveau dépôt privé sans l'ancien historique, avec le site sur Cloudflare Pages.
 
 ## Fait le 01/12 : règle « corriger d'après la correction et le barème du prof »
 
@@ -24,16 +31,16 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Mémoire OCR privée : 73 copies sur 100. Chaque copie a un code d'élève (classe + numéro, ex. ח׳4-01), jamais le nom ; un index par matière, classe et élève (lot 7).
 - Ce que l'outil doit savoir faire : `docs/espace-profs-methode.md`, sections « Ranger les copies… » et « Réponses rédigées sans barème écrit ».
 - **Pour Hermes :** l'espace profs, quand il sera reconstruit, doit grouper les copies par matière, classe et élève, avec ces codes ; aucun nom d'élève à l'écran ni dans le stockage.
-- Premier essai réel le même jour : 3 copies de géographie non corrigées, corrigées et annotées par Claude d'après les 2 copies du prof (notes proposées 100, 90, 85, barème supposé 40/30/30). Copies livrées à Gabriel, hors du dépôt. Règles tirées de l'essai : `docs/espace-profs-methode.md`, section « Réponses rédigées sans barème écrit ».
+- Premier essai réel le même jour : 3 copies de géographie non corrigées, corrigées et annotées par l'assistant web d'après les 2 copies du prof (notes proposées 100, 90, 85, barème supposé 40/30/30). Copies livrées à Gabriel, hors du dépôt. Règles tirées de l'essai : `docs/espace-profs-methode.md`, section « Réponses rédigées sans barème écrit ».
 
 ## Le 30/11 : plan sur 6 mois adopté par Gabriel
 
 - À suivre à la lettre. Dates clés : feu vert 1 le 31/12/2026, feu vert 2 le 28/02/2027, fin le 31/05/2027. Le détail est dans un document privé de Gabriel, hors de ce dépôt public.
-- Rappels programmés côté Claude : 10/12, 21/12, 03/01, 01/02, 14/02, 01/03, 25/03, 02/05, 17/05.
+- Rappels programmés côté assistant web : 10/12, 21/12, 03/01, 01/02, 14/02, 01/03, 25/03, 02/05, 17/05.
 
 ## En attente le 30/11 : protéger le projet avant la bêta
 
-- Gabriel veut protéger la source du projet. Plan proposé par Claude (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
+- Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
 ## Fait le 26/11 : barème de biologie, notation par items
@@ -48,7 +55,7 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel trouve que ניצוץ ne colle pas au projet. Il veut une mascotte animée qui parle sur chaque exercice, en hébreu, français et anglais.
 - Il proposait Maestro (« Il était une fois… », Procidis) avec la voix du dessin animé : personnage, nom et voix sont protégés, inutilisables sans licence de Procidis.
 - **Pour Hermes : ne mettre dans le dépôt ni dans l'appli aucune image, aucun nom, aucune voix de ce personnage.**
-- Ébauche de Claude (page privée) : trois mascottes originales dans le style de l'appli.
+- Ébauche de l'assistant web (page privée) : trois mascottes originales dans le style de l'appli.
   - A. le daman des rochers (שפן סלע), complice ;
   - B. le stylo bleu (עט כחול), précis ;
   - C. la tortue (צב) à carapace en petits carreaux, patiente.
@@ -58,11 +65,11 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 
 ## Fait le 25/11 : synchro avec Hermes dans les deux sens (validée par Gabriel)
 
-- Règles : `docs/synchronisation.md`, section « Notes dans les deux sens, hors du dépôt » ; une étape ajoutée au début de séance dans `CLAUDE.md`.
+- Règles : `docs/synchronisation.md`, section « Notes dans les deux sens, hors du dépôt » ; une étape ajoutée au début de séance dans `CONSIGNES.md`.
 - Pour Hermes :
-  - un nouveau skill `synchro-claude` arrive dans `~/.hermes/skills/claude-sync/` ; il dit quand lire `~/.hermes/claude-sync/de-claude/` et quand écrire dans `~/.hermes/claude-sync/de-hermes/` ;
-  - la première note de Claude y est déjà : ce que Claude a hors du dépôt (Mémoire OCR, Centrale de lecture, tâches planifiées).
-- Le script du Mac (`~/.hermes/claude-sync/sync_hermes.sh`) se met à jour tout seul, en 15 à 30 minutes quand le Mac est allumé, et ne supprime rien. Journal : `~/.hermes/claude-sync/sync.log`.
+  - un nouveau skill de synchro arrive dans le dossier des skills d'Hermes ; il dit quand lire le sous-dossier de l'assistant web, sur le Mac et quand écrire dans le sous-dossier d'Hermes, sur le Mac ;
+  - la première note de l'assistant web y est déjà : ce que l'assistant web a hors du dépôt (Mémoire OCR, Centrale de lecture, tâches planifiées).
+- Le script du Mac (le script de synchro du Mac) se met à jour tout seul, en 15 à 30 minutes quand le Mac est allumé, et ne supprime rien. Journal : le journal de synchro du Mac.
 
 ## Fait le 25/11 : premier barème de correction
 
@@ -86,7 +93,7 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Fait au passage : sur ordinateur, l'appli garde une largeur de téléphone, centrée (point « finitions » de `HANDOFF.md`).
 - Reste : essai sur le vrai iPhone de Gabriel. L'icône a changé ; une appli déjà installée doit être réinstallée pour la voir.
 
-## Ce qui existe côté Claude et n'est pas dans ce dépôt
+## Ce qui existe côté assistant web et n'est pas dans ce dépôt
 
 Ces documents ne sont pas mis ici volontairement, parce que le dépôt est public :
 - le business plan (scénarios A et B, document) ;
@@ -96,7 +103,7 @@ Ces documents ne sont pas mis ici volontairement, parce que le dépôt est publi
 
 Gabriel décide s'ils doivent être partagés et où.
 
-## Remarques de Claude sur le dépôt (à valider par Gabriel)
+## Remarques de l'assistant web sur le dépôt (à valider par Gabriel)
 
 1. **Serveur d'IA.** Le contrôle d'origine n'arrête que les autres sites web ouverts dans un navigateur.
    Un script peut envoyer un en-tête `Origin` falsifié et consommer le crédit, jusqu'au montant prépayé.

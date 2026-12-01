@@ -1,4 +1,4 @@
-# Consignes pour Claude : projet « מורה בכיס » (Moreh BaKis)
+# Consignes pour l'assistant web : projet « מורה בכיס » (Moreh BaKis)
 
 Fichier créé le 19 novembre 2026 avec l'accord de Gabriel. Il résume `docs/synchronisation.md`, qui fait foi (détail des règles et outil `scripts/sync.mjs`). Hermes, l'autre assistant, suit les mêmes règles. Ce fichier ne contient aucune consigne en plus de celles de Gabriel : seul Gabriel décide d'y changer quelque chose.
 
@@ -12,18 +12,18 @@ Prof virtuel par la voix pour les lycéens israéliens (bagrout, 10e-12e, 3/4/5 
 
 ## Début de séance
 1. `node scripts/sync.mjs pull`
-2. Lis `HANDOFF.md`, `CLAUDE-HANDOFF.md` et `DECISIONS.md`.
+2. Lis `HANDOFF.md`, `HANDOFF-WEB.md` et `DECISIONS.md`.
 3. Lis les notes récentes d'Hermes dans le dossier Drive privé `Hermes-Sync/de-hermes` (décision du 25/11/2026, voir `docs/synchronisation.md`).
 4. Dis à Gabriel, en 2 ou 3 phrases, ce qu'Hermes a changé.
 
 ## À chaque changement, sans attendre la fin de la séance
 Quand Gabriel décide, corrige ou demande quelque chose, ou qu'un travail est terminé :
 1. une ligne datée dans `DECISIONS.md` (date lue sur la machine, jamais devinée) ;
-2. si l'état du projet change, mets à jour `CLAUDE-HANDOFF.md` ;
-3. `ASSISTANT=Claude node scripts/sync.mjs push "message clair en français"` ;
+2. si l'état du projet change, mets à jour `HANDOFF-WEB.md` ;
+3. `ASSISTANT=Web node scripts/sync.mjs push "message clair en français"` ;
 4. dis à Gabriel, en une ligne, ce qui a été envoyé.
 
-Ce qui se passe hors du dépôt (ou ne peut pas y aller) : une note datée dans `Hermes-Sync/de-claude`, tout de suite. Dans une longue séance, `node scripts/sync.mjs pull` avant chaque nouvelle demande de Gabriel.
+Ce qui se passe hors du dépôt (ou ne peut pas y aller) : une note datée dans `Hermes-Sync` (sous-dossier de l'assistant web), tout de suite. Dans une longue séance, `node scripts/sync.mjs pull` avant chaque nouvelle demande de Gabriel.
 
 « On synchronise » (Gabriel) veut dire : fais tout cela maintenant.
 
@@ -34,4 +34,4 @@ Ce qui se passe hors du dépôt (ou ne peut pas y aller) : une note datée dans 
 - En cas de conflit, `sync.mjs` s'arrête sans rien écraser : dis-le à Gabriel au lieu de choisir à sa place.
 
 ## À savoir
-Hermes relève ce dépôt toutes les 30 minutes : ce que tu envoies est vu sans qu'il soit prévenu. Il ne lit pas tes conversations claude.ai : écris l'essentiel dans `CLAUDE-HANDOFF.md` ou `DECISIONS.md`.
+Hermes relève ce dépôt toutes les 30 minutes : ce que tu envoies est vu sans qu'il soit prévenu. Il ne lit pas tes conversations sur le site de l'assistant web : écris l'essentiel dans `HANDOFF-WEB.md` ou `DECISIONS.md`.

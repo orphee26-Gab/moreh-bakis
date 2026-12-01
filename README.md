@@ -50,7 +50,7 @@ node scripts/check-i18n.mjs     # vérifie que toutes les langues ont les mêmes
 
 ## Serveur mandataire (server/)
 
-Le dossier `server/` contient un « worker » Cloudflare gratuit qui relaie les appels d'IA sans jamais mettre la clé dans le téléphone des élèves. Il ne stocke rien, n'accepte que le site de l'appli et les modèles Haiku et Sonnet, et freine les rafales. Le vrai plafond de dépense est le crédit prépayé du compte Anthropic.
+Le dossier `server/` contient un « worker » Cloudflare gratuit qui relaie les appels d'IA sans jamais mettre la clé dans le téléphone des élèves. Il ne stocke rien, n'accepte que le site de l'appli et les modèles rapide et précis, et freine les rafales. Le vrai plafond de dépense est le crédit prépayé du compte du fournisseur d'IA.
 
 ```bash
 cd server

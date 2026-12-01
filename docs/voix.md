@@ -22,7 +22,7 @@ Ordre de grandeur (estimation) : une leçon fait parler ניצוץ environ 3 000
 - 0,5 million ≈ 150 leçons.
 - Les 10 000 crédits gratuits d'ElevenLabs ≈ 3 leçons.
 
-## Recommandation de Claude (à valider par Gabriel)
+## Recommandation de l'assistant web (à valider par Gabriel)
 
 1. **Voix principale : Google Chirp 3 HD**, pour les trois langues.
    - Le niveau gratuit est le plus large (1 million de caractères par mois).
@@ -32,7 +32,7 @@ Ordre de grandeur (estimation) : une leçon fait parler ניצוץ environ 3 000
 4. **La voix du téléphone** reste en dernier recours, sans réseau.
 
 Mise en place technique (après accord de Gabriel) :
-- la clé Google reste dans le serveur Cloudflare (`server/`), comme la clé Anthropic, jamais dans le téléphone ni dans le dépôt ;
+- la clé Google reste dans le serveur Cloudflare (`server/`), comme la clé d'IA, jamais dans le téléphone ni dans le dépôt ;
 - le serveur reçoit le texte de ניצוץ, demande l'audio à Google et le renvoie à l'appli ;
 - le texte envoyé est seulement la phrase de ניצוץ : pas de photo, pas de voix d'élève.
 
