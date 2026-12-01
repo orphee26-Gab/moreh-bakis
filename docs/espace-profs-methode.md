@@ -125,7 +125,10 @@ Cinq copies de géographie de ח׳4 (brises de mer et de terre, désert d'ombre 
 
 Ce que l'outil doit savoir faire :
 - **Déduire la clé** de la copie la mieux notée et des remarques du prof sur les autres (ici « חסר » : le mécanisme des pressions manque ; « לא מדויק » : le désert est placé sur la montagne au lieu de derrière).
-- **Ne pas inventer de note** : sans note visible, l'outil propose une correction et demande la note au prof.
+- **Corriger les copies que le prof n'a pas corrigées** (3 sur 5 ici, précision de Gabriel) d'après celles qu'il a corrigées, et présenter la note comme une proposition que le prof valide ou change.
+- **Dire quand le barème est supposé** : le prof n'écrit pas les points par question. La répartition 40/30/30 retrouve son 80 (moins 10 pour les pressions absentes, moins 10 pour « לא מדויק ») ; l'outil l'affiche comme une hypothèse.
+- **Retenir ce que le prof accepte**, pas seulement ce que dit le manuel : sa copie notée 100 explique le désert par la montagne qui bloque la pluie, sans la descente d'air chaud et sec.
+- **Annoter sans se faire passer pour le prof** tant qu'il n'a pas donné son écriture (page de calibrage) : même style (coche, coche barrée, mots courts, mot inexact entouré, note entourée), mais encre d'une autre couleur et mention « proposition de correction » sur chaque page.
 - **Distinguer l'encre du prof de celle de l'élève** quand les deux écrivent au stylo bleu : par la place (la marge), la forme (coche, note entourée) et les mots.
 - **Lire le recto verso sur papier fin** : ignorer le texte vu à l'envers, mais s'en servir pour apparier les deux faces d'une même feuille.
 - **Ne pas noter** les questions recopiées, les renvois au manuel, les titres décorés ni le surlignage ; **lire un schéma** avec les mots qui l'entourent.

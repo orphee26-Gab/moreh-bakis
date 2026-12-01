@@ -17,6 +17,7 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Mémoire OCR privée : 73 copies sur 100. Chaque copie a un code d'élève (classe + numéro, ex. ח׳4-01), jamais le nom ; un index par matière, classe et élève (lot 7).
 - Ce que l'outil doit savoir faire : `docs/espace-profs-methode.md`, sections « Ranger les copies… » et « Réponses rédigées sans barème écrit ».
 - **Pour Hermes :** l'espace profs, quand il sera reconstruit, doit grouper les copies par matière, classe et élève, avec ces codes ; aucun nom d'élève à l'écran ni dans le stockage.
+- Premier essai réel le même jour : 3 copies de géographie non corrigées, corrigées et annotées par Claude d'après les 2 copies du prof (notes proposées 100, 90, 85, barème supposé 40/30/30). Copies livrées à Gabriel, hors du dépôt. Règles tirées de l'essai : `docs/espace-profs-methode.md`, section « Réponses rédigées sans barème écrit ».
 
 ## Le 30/11 : plan sur 6 mois adopté par Gabriel
 
