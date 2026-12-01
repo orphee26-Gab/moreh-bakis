@@ -8,7 +8,7 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 
 ## Ce que l'assistant web ajoute dans ce dépôt
 
-- la version web de référence (copie privée dans le dossier Drive partagé avec Hermes, hors du dépôt) : la version web de l'appli, avec l'**espace profs** complet (voir le README du dossier).
+- la version web de référence (`espace-profs/`, en ligne) : la version web de l'appli, avec l'**espace profs** complet (voir le README du dossier).
 - `docs/espace-profs-methode.md` : la méthode de correction dans l'écriture du prof (demande de Gabriel du 21/10), décrite pour être reportée dans l'appli.
   **À valider par Gabriel.**
 

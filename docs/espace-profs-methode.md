@@ -2,7 +2,7 @@
 
 **Statut : proposition de l'assistant web, à valider par Gabriel avant d'être reportée dans l'appli.**
 Elle reprend la demande de Gabriel du 21/10/2026 et décrit ce qui tourne déjà dans la version web
-(la version web de référence (copie privée dans le dossier Drive partagé avec Hermes, hors du dépôt), entrée par `#teacher`).
+(la version web de référence (`espace-profs/`, en ligne), entrée par `#teacher`).
 
 ## La demande de Gabriel (21/10/2026)
 
@@ -133,6 +133,14 @@ Ce que l'outil doit savoir faire :
 - **Lire le recto verso sur papier fin** : ignorer le texte vu à l'envers, mais s'en servir pour apparier les deux faces d'une même feuille.
 - **Ne pas noter** les questions recopiées, les renvois au manuel, les titres décorés ni le surlignage ; **lire un schéma** avec les mots qui l'entourent.
 - **Se méfier des chiffres manuscrits** (un 1 qui ressemble à un ש) et des questions traitées dans le désordre.
+
+## Remettre chaque feuille au propre avant de la lire (décision de Gabriel du 01/12/2026)
+
+Toute feuille reçue (WhatsApp, appareil photo, scan, autre) passe d'abord par ces étapes, avant la lecture et la correction :
+1. **Détourer la feuille** : repérer ses quatre coins et enlever tout l'arrière-plan (table, nappe, autres feuilles).
+2. **La redresser au format A4** (21 × 29,7 cm, portrait), même si la photo est prise de travers ou en perspective.
+3. **L'améliorer si la photo est mal prise** : éclairage égalisé (ombres, coin sombre), fond blanc, contraste et netteté renforcés, sans effacer l'encre du prof ni celle de l'élève.
+4. Lire et corriger **sur cette feuille propre** ; la correction rouge est écrite dessus, et c'est elle qui est rendue au prof.
 
 ## Toujours corriger d'après la correction et le barème du prof (décision de Gabriel du 01/12/2026)
 
