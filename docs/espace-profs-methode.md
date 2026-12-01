@@ -134,6 +134,23 @@ Ce que l'outil doit savoir faire :
 - **Ne pas noter** les questions recopiées, les renvois au manuel, les titres décorés ni le surlignage ; **lire un schéma** avec les mots qui l'entourent.
 - **Se méfier des chiffres manuscrits** (un 1 qui ressemble à un ש) et des questions traitées dans le désordre.
 
+## Toujours corriger d'après la correction et le barème du prof (décision de Gabriel du 01/12/2026)
+
+Règle générale : une copie non corrigée est corrigée en fonction de ce que le prof a déjà fait, dans cet ordre :
+1. **son barème écrit** (points par question, souvent en rouge sur la feuille de questions) ;
+2. **ses copies déjà corrigées** du même contrôle (ce qu'il accepte, ce qu'il retire, ses mots) ;
+3. **la question elle-même** : ce qu'elle exige compte (« הבא מקור » : sans source, des points en moins) ;
+4. en dernier, le manuel.
+
+L'outil affiche toujours ce qu'il a supposé (par exemple la répartition des points entre sous-questions quand le prof n'écrit que le total) et annote dans une autre couleur que le prof.
+
+Premier cas, histoire de ח׳5 (lot du 01/12) : barème `data/baremes/histoire-8-revolution-scientifique.json`. Ce que l'outil doit savoir faire en plus :
+- **Lire des photos WhatsApp en basse résolution** par zooms, et noter la lecture « moyenne » quand c'est le cas.
+- **Ajouter une marge de correction** quand la page n'a pas de place libre : les remarques y sont alignées sur chaque réponse, reliées par un trait.
+- **Reconnaître une réponse écrite sur la feuille de questions**, et une photo qui coupe la fin des lignes.
+- **Afficher les numéros de question comme sur la copie** : « 1א » s'écrit chiffre à droite, lettre à gauche.
+- **Vérifier les faits** : une erreur historique (Copernic menacé, alors qu'il est mort en 1543) coûte des points comme un oubli.
+
 ## Notes pour le report dans l'appli GitHub
 
 - Route `#/teacher`, accessible depuis le profil.

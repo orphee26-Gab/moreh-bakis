@@ -12,6 +12,12 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - `docs/espace-profs-methode.md` : la méthode de correction dans l'écriture du prof (demande de Gabriel du 21/10), décrite pour être reportée dans l'appli.
   **À valider par Gabriel.**
 
+## Fait le 01/12 : règle « corriger d'après la correction et le barème du prof »
+
+- Règle de Gabriel pour toutes les copies : `docs/espace-profs-methode.md`, section « Toujours corriger d'après la correction et le barème du prof ».
+- Appliquée à l'histoire de ח׳5 : nouveau barème `data/baremes/histoire-8-revolution-scientifique.json` (30/30/15/25). Mémoire OCR privée : 78 copies (lot 8).
+- **Pour Hermes :** l'espace profs doit lire le barème du prof en premier, puis ses copies déjà corrigées, et montrer chaque hypothèse (répartition des points) au prof.
+
 ## Fait le 01/12 : copies rangées par matière, classe et élève
 
 - Mémoire OCR privée : 73 copies sur 100. Chaque copie a un code d'élève (classe + numéro, ex. ח׳4-01), jamais le nom ; un index par matière, classe et élève (lot 7).

@@ -1,0 +1,40 @@
+{
+  "id": "histoire-8-revolution-scientifique",
+  "subject": "history",
+  "grade": "8",
+  "name": {
+    "he": "מבחן בהיסטוריה כיתה ח׳: המהפכה המדעית וההשכלה",
+    "fr": "Contrôle d'histoire de 8e : révolution scientifique et Lumières"
+  },
+  "status": "draft",
+  "source": "Feuille de questions d'un contrôle de כיתה ח׳ (livre « מסע אל העבר: קידמה ומהפכות »), transmise par Gabriel le 01/12/2026 avec deux copies non corrigées. Points par question écrits en rouge par la prof sur la feuille. Copies, lecture et correction gardées hors du dépôt, dans la mémoire OCR privée du projet (lot 8).",
+  "gradingType": "written-answers",
+  "questions": [
+    { "id": "1", "points": 30, "parts": [
+      { "id": "1א", "fr": "La découverte révolutionnaire de Copernic, et pourquoi elle est révolutionnaire", "assumedPoints": 15 },
+      { "id": "1ב", "fr": "La réaction à cette découverte, et pourquoi", "assumedPoints": 15 } ] },
+    { "id": "2", "points": 30, "fr": "Citation de Galilée sur Aristote et l'autorité", "parts": [
+      { "id": "2א", "fr": "Quel est son conseil ?", "assumedPoints": 10 },
+      { "id": "2ב", "fr": "Ce conseil exprime-t-il la révolution scientifique ?", "assumedPoints": 10 },
+      { "id": "2ג", "fr": "Pourquoi l'Église s'est opposée aux découvertes, avec une source du manuel (exigée)", "assumedPoints": 10 } ] },
+    { "id": "3", "points": 15, "fr": "Définir deux notions", "parts": [
+      { "id": "3א", "fr": "L'approche scientifique", "assumedPoints": 7.5 },
+      { "id": "3ב", "fr": "La révolution de l'imprimerie", "assumedPoints": 7.5 } ] },
+    { "id": "4", "points": 25, "fr": "La devise des Lumières : l'expliquer et dire si l'on est d'accord" }
+  ],
+  "total": 100,
+  "assumption": "La prof écrit les points de chaque question, pas ceux des sous-questions : la répartition assumedPoints est une hypothèse de Claude, à faire confirmer.",
+  "expected": {
+    "1א": "Le Soleil au centre, la Terre tourne autour ; révolutionnaire parce que cela contredit la vision de l'Église (la Terre au centre).",
+    "1ב": "En 1616, livre interdit (liste des livres interdits), car contraire aux Écritures. Copernic est mort en 1543 : les menaces visent Galilée.",
+    "2א": "Ne pas accepter une idée à cause de l'autorité de son auteur ; juger sur des arguments.",
+    "2ב": "Oui : la révolution scientifique remplace l'autorité par l'observation, l'expérience et le raisonnement.",
+    "2ג": "Peur de perdre son autorité, contradiction avec les Écritures, et une source tirée du manuel.",
+    "3א": "Conclusions et lois tirées d'observations, de mesures et d'expériences.",
+    "3ב": "L'invention de l'imprimerie (Gutenberg, XVe siècle) : livres nombreux et moins chers, diffusion des idées.",
+    "4": "« העז לדעת / אזור אומץ להשתמש בשכלך » (Kant), expliquée, puis un avis argumenté."
+  },
+  "teacherNotation": [
+    "Points de chaque question écrits en rouge à côté du numéro, sur la feuille de questions (« 30 נק׳ »)."
+  ]
+}
