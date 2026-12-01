@@ -23,7 +23,7 @@
     { "id": "4", "points": 25, "fr": "La devise des Lumières : l'expliquer et dire si l'on est d'accord" }
   ],
   "total": 100,
-  "assumption": "La prof écrit les points de chaque question, pas ceux des sous-questions : la répartition assumedPoints est une hypothèse de Claude, à faire confirmer.",
+  "assumption": "La prof écrit les points de chaque question, pas ceux des sous-questions : la répartition assumedPoints est une hypothèse, à faire confirmer.",
   "expected": {
     "1א": "Le Soleil au centre, la Terre tourne autour ; révolutionnaire parce que cela contredit la vision de l'Église (la Terre au centre).",
     "1ב": "En 1616, livre interdit (liste des livres interdits), car contraire aux Écritures. Copernic est mort en 1543 : les menaces visent Galilée.",
