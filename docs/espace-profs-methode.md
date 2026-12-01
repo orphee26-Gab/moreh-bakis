@@ -128,7 +128,7 @@ Ce que l'outil doit savoir faire :
 - **Corriger les copies que le prof n'a pas corrigées** (3 sur 5 ici, précision de Gabriel) d'après celles qu'il a corrigées, et présenter la note comme une proposition que le prof valide ou change.
 - **Dire quand le barème est supposé** : le prof n'écrit pas les points par question. La répartition 40/30/30 retrouve son 80 (moins 10 pour les pressions absentes, moins 10 pour « לא מדויק ») ; l'outil l'affiche comme une hypothèse.
 - **Retenir ce que le prof accepte**, pas seulement ce que dit le manuel : sa copie notée 100 explique le désert par la montagne qui bloque la pluie, sans la descente d'air chaud et sec.
-- **Annoter sans se faire passer pour le prof** tant qu'il n'a pas donné son écriture (page de calibrage) : même style (coche, coche barrée, mots courts, mot inexact entouré, note entourée), mais encre d'une autre couleur et mention « proposition de correction » sur chaque page.
+- **Annoter dans le style du prof** (coche, coche barrée, mots courts, mot inexact entouré, note entourée), en rouge sur la copie (règle du 01/12), avec la mention « proposition de correction » sur chaque page tant que le prof n'a pas validé.
 - **Distinguer l'encre du prof de celle de l'élève** quand les deux écrivent au stylo bleu : par la place (la marge), la forme (coche, note entourée) et les mots.
 - **Lire le recto verso sur papier fin** : ignorer le texte vu à l'envers, mais s'en servir pour apparier les deux faces d'une même feuille.
 - **Ne pas noter** les questions recopiées, les renvois au manuel, les titres décorés ni le surlignage ; **lire un schéma** avec les mots qui l'entourent.
@@ -142,11 +142,12 @@ Règle générale : une copie non corrigée est corrigée en fonction de ce que 
 3. **la question elle-même** : ce qu'elle exige compte (« הבא מקור » : sans source, des points en moins) ;
 4. en dernier, le manuel.
 
-L'outil affiche toujours ce qu'il a supposé (par exemple la répartition des points entre sous-questions quand le prof n'écrit que le total) et annote dans une autre couleur que le prof.
+L'outil affiche toujours ce qu'il a supposé (par exemple la répartition des points entre sous-questions quand le prof n'écrit que le total).
+
+**Annoter en rouge, sur la feuille de l'élève (décision de Gabriel du 01/12/2026, toutes matières).** Comme un prof qui corrige à la main : coche (ou coche barrée) à côté de chaque réponse, points et remarque courte dans l'espace libre le plus proche de la réponse, mot inexact entouré ou souligné, note entourée en haut de la première page. Jamais dans une marge ou une colonne ajoutée à côté de la copie. Quand il n'y a pas de place à côté d'une réponse, la remarque va dans l'espace libre le plus proche de la feuille, précédée du numéro de la question. L'outil repère ces espaces libres en détectant l'encre sur la photo. Une mention discrète « proposition de correction, à vérifier par le prof » reste en bas de chaque page.
 
 Premier cas, histoire de ח׳5 (lot du 01/12) : barème `data/baremes/histoire-8-revolution-scientifique.json`. Ce que l'outil doit savoir faire en plus :
 - **Lire des photos WhatsApp en basse résolution** par zooms, et noter la lecture « moyenne » quand c'est le cas.
-- **Ajouter une marge de correction** quand la page n'a pas de place libre : les remarques y sont alignées sur chaque réponse, reliées par un trait.
 - **Reconnaître une réponse écrite sur la feuille de questions**, et une photo qui coupe la fin des lignes.
 - **Afficher les numéros de question comme sur la copie** : « 1א » s'écrit chiffre à droite, lettre à gauche.
 - **Vérifier les faits** : une erreur historique (Copernic menacé, alors qu'il est mort en 1543) coûte des points comme un oubli.
