@@ -143,7 +143,7 @@ Toute feuille reçue (WhatsApp, appareil photo, scan, autre) passe d'abord par c
 3. **L'améliorer si la photo est mal prise** : éclairage égalisé (ombres, coin sombre), fond blanc, contraste et netteté renforcés, sans effacer l'encre du prof ni celle de l'élève.
 4. Lire et corriger **sur cette feuille propre** ; la correction rouge est écrite dessus, et c'est elle qui est rendue au prof.
 
-Outil : `scripts/feuille-a4.py` (détection des coins, redressement A4, lumière égalisée ; coins à donner à la main si la détection se trompe, ce qui arrive sur une nappe à motifs ou quand la feuille remplit toute la photo).
+Dans l'espace profs (02/12) : fait automatiquement à chaque photo, avec le bouton « פינות » pour corriger les coins. Outil hors ligne : `scripts/feuille-a4.py` (détection des coins, redressement A4, lumière égalisée ; coins à donner à la main si la détection se trompe, ce qui arrive sur une nappe à motifs ou quand la feuille remplit toute la photo).
 
 ## Toujours corriger d'après la correction et le barème du prof (décision de Gabriel du 01/12/2026)
 

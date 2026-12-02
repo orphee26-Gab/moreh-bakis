@@ -475,6 +475,8 @@ window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg
             <label class="lab" for="x-key">מחוון או תשובות נכונות (לא חובה, אבל משפר מאוד את הבדיקה)</label>
             <textarea id="x-key" class="js-x-key" placeholder="למשל: 1. x = 4 (20 נק׳)"></textarea>
             <div class="row"><label class="chip" for="x-keyphoto">צילום או סריקה של המחוון</label><input type="file" id="x-keyphoto" class="sr js-x-keyphoto" accept="image/*,application/pdf"></div>
+             <div class="row"><label class="chip" for="x-refs">עבודות שכבר בדקתם (עד 2, דוגמה לבדיקה)</label><input type="file" id="x-refs" class="sr js-x-refs" accept="image/*,application/pdf" multiple><span class="small muted js-x-refs-n"></span><button type="button" class="chip js-x-refs-clear" hidden>ניקוי</button></div>
+             <p class="small muted">הבדיקה תיעשה לפי המחוון שלכם ולפי הדרך שבה בדקתם את העבודות האלה.</p>
           </div>
           <div class="card">
             <div class="row between"><h3 style="font-size:20px">הבחינה של התלמיד</h3><span class="pill js-x-count"></span></div>
@@ -482,6 +484,7 @@ window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg
               <label class="gbtn ghost sm" for="x-files">קבצים סרוקים</label><input type="file" id="x-files" class="sr js-x-files" accept="image/*,application/pdf" multiple>
               <button type="button" class="chip js-x-demo">בחינה לדוגמה</button></div>
             <div class="thumbs js-x-thumbs"></div>
+             <p class="small muted">כל צילום מיושר אוטומטית לדף A4, בלי הרקע, ומובהר. אם הפינות לא נכונות, לחצו „פינות” מתחת לעמוד.</p>
             <button type="button" class="gbtn mint wide js-x-correct" disabled>בדיקה עם AI</button>
             <p class="small js-x-status" aria-live="polite"></p>
             <button type="button" class="chip js-x-reset" style="align-self:flex-start">בחינה חדשה</button>
@@ -698,7 +701,7 @@ async function shrink(blob){try{const url=URL.createObjectURL(blob);const img=aw
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return await new Promise(r=>c.toBlob(b=>r(b||blob),'image/jpeg',.85));}catch(e){return blob;}}
 async function apiCall(input,o){
   const cfg=apiCfg();const msgs=typeof input==='string'?[{role:'user',content:input}]:input.map(t=>({role:t.role,content:t.content}));
-  if(o.images){const small=await shrink(o.images);const last=msgs[msgs.length-1];last.content=[{type:'image',source:{type:'base64',media_type:small.type||'image/jpeg',data:await blobToB64(small)}},{type:'text',text:String(last.content)}];}
+  if(o.images){const arr=Array.isArray(o.images)?o.images:[o.images];const parts=[];for(const b of arr){const small=await shrink(b);parts.push({type:'image',source:{type:'base64',media_type:small.type||'image/jpeg',data:await blobToB64(small)}});}const last=msgs[msgs.length-1];last.content=parts.concat([{type:'text',text:String(last.content)}]);}
   let res;
   try{res=await fetch(apiKey().replace(/\/$/,'')+'/v1/messages',{method:'POST',signal:o.signal,headers:{'content-type':'application/json'},
     body:JSON.stringify({model:o.fast?(cfg.fast||cfg.main):cfg.main,max_tokens:o.max||1400,messages:msgs})});}
@@ -1733,7 +1736,7 @@ function renderHand(lines,S,color,seed){
 function wrapText(t,max){const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(w=>{if(line&&(line+' '+w).length>max){out.push(line);line=w;}else line=line?line+' '+w:w;});if(line)out.push(line);});return out;}
 
 /* exam annotations */
-let EX={info:{sub:'math',units:'5',title:'',student:'',key:'',max:100},pages:[],busy:false,adding:false,ctl:null,demo:false};
+let EX={info:{sub:'math',units:'5',title:'',student:'',key:'',max:100},pages:[],refs:[],busy:false,adding:false,ctl:null,demo:false};
 const NOTE_MARK={ok:'✓',partial:'✓',wrong:'✗'};
 function noteLines(n){const head=((NOTE_MARK[n.kind]||'')+' '+(n.points||'')).trim();const lines=[];if(head)lines.push(head);wrapText(n.text,20).forEach(l=>lines.push(l));return lines.length?lines:['…'];}
 function gradeCanvas(n,S){const inner=renderHand([String(n.text||'—')],S,TS.ink,hashSeed(n.id));const pad=S*0.5,c=document.createElement('canvas');c.width=Math.ceil(inner.width+pad*2);c.height=Math.ceil(inner.height+pad*1.4);
@@ -1803,15 +1806,83 @@ function renderExamTab(){const I=EX.info;$('.js-x-sub').value=I.sub;$('.js-x-uni
   renderThumbs();$('.js-x-editor').hidden=!EX.pages.some(pg=>pg.notes.length)&&!EX.done;if(!$('.js-x-editor').hidden)renderExamPages();
   $('.js-x-handwarn').hidden=Object.keys(TS.glyphs).length>0;}
 ['sub','units','title','student','key','max'].forEach(k=>{const el=$('.js-x-'+k);el.addEventListener('input',()=>{EX.info[k]=el.value;if(k==='max'&&EX.pages.length){syncGrade();renderExamPages();}});el.addEventListener('change',()=>{EX.info[k]=el.value;});});
-function renderThumbs(){$('.js-x-thumbs').innerHTML=EX.pages.map((pg,i)=>'<div class="thumb"><img alt="עמוד '+(i+1)+'" src="'+pg.url+'"><span>עמוד '+(i+1)+'</span><button type="button" class="xbtn sm" data-del="'+i+'" aria-label="הסרת עמוד '+(i+1)+'">×</button></div>').join('');
+function renderThumbs(){$('.js-x-thumbs').innerHTML=EX.pages.map((pg,i)=>'<div class="thumb"><img alt="עמוד '+(i+1)+'" src="'+pg.url+'"><span>עמוד '+(i+1)+'</span>'+(pg.src?'<button type="button" class="chip" data-fix="'+i+'" style="font-size:12px;padding:2px 8px">פינות</button>':'')+'<button type="button" class="xbtn sm" data-del="'+i+'" aria-label="הסרת עמוד '+(i+1)+'">×</button></div>').join('');
   $('.js-x-correct').disabled=!EX.pages.length||EX.busy;$('.js-x-count').textContent=EX.pages.length?EX.pages.length+' עמודים':'עוד לא נסרקו עמודים';}
-async function addPageCanvas(c){const blob=await canvasBlob(c,'image/jpeg',.9);const url=URL.createObjectURL(blob);const img=await loadImg(url);EX.pages.push({blob,url,img,w:c.width,h:c.height,notes:[]});}
-async function onExamFiles(files){const st=$('.js-x-status');st.textContent='קורא את הדפים…';
+/* Remise au propre de chaque feuille photographiee : A4 portrait, sans l'arriere-plan, lumiere egalisee. */
+const A4W=1240,A4H=1754;
+function boxBlur(a,w,h,r){const o=new Float32Array(a.length),t=new Float32Array(a.length),n=2*r+1;
+ for(let y=0;y<h;y++){const row=y*w;let s=0;for(let x=-r;x<=r;x++)s+=a[row+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){t[row+x]=s/n;s+=a[row+Math.min(w-1,x+r+1)]-a[row+Math.max(0,x-r)];}}
+ for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){o[y*w+x]=s/n;s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x];}}return o;}
+function morph(m,w,h,r,dil){const W1=w+1,I=new Int32Array(W1*(h+1));for(let y=0;y<h;y++){let rs=0;for(let x=0;x<w;x++){rs+=m[y*w+x];I[(y+1)*W1+x+1]=I[y*W1+x+1]+rs;}}
+ const o=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);const s=I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0];o[y*w+x]=dil?(s>0?1:0):(s===(x1-x0)*(y1-y0)?1:0);}return o;}
+function polyArea(q){let a=0;for(let i=0;i<4;i++){const p=q[i],n=q[(i+1)%4];a+=p[0]*n[1]-n[0]*p[1];}return Math.abs(a/2);}
+function sheetQuad(c){const full=[[0,0],[c.width,0],[c.width,c.height],[0,c.height]];
+ const k=Math.min(1,400/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*k)),h=Math.max(8,Math.round(c.height*k));
+ const t=document.createElement('canvas');t.width=w;t.height=h;const g=t.getContext('2d');g.drawImage(c,0,0,w,h);const d=g.getImageData(0,0,w,h).data;
+ const sc=new Float32Array(w*h);for(let i=0,j=0;j<sc.length;i+=4,j++){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);sc[j]=mn;}
+ const bl=boxBlur(boxBlur(sc,w,h,3),w,h,3);
+ const L=new Float32Array(bl.length);for(let i=0;i<bl.length;i++)L[i]=Math.max(0,Math.min(1,bl[i]/255));const thr=otsu(L)*255;
+ let m=new Uint8Array(w*h);for(let i=0;i<m.length;i++)m[i]=bl[i]>thr?1:0;
+ {let n=0,on=0;const bw=Math.max(2,Math.round(Math.min(w,h)*0.04));for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x>=bw&&x<w-bw&&y>=bw&&y<h-bw)continue;n++;if(m[y*w+x])on++;}
+  if(on/n>0.7)return full;}            /* la feuille touche presque tout le bord : elle remplit la photo */
+ m=morph(morph(m,w,h,6,true),w,h,6,false);
+ const lab=new Int32Array(w*h);let best=0,bestId=0,id=0;const st=[];
+ for(let p=0;p<m.length;p++){if(!m[p]||lab[p])continue;id++;let a=0;lab[p]=id;st.push(p);
+  while(st.length){const q=st.pop(),x=q%w,y=(q/w)|0;a++;
+   if(x>0&&m[q-1]&&!lab[q-1]){lab[q-1]=id;st.push(q-1);}if(x<w-1&&m[q+1]&&!lab[q+1]){lab[q+1]=id;st.push(q+1);}
+   if(y>0&&m[q-w]&&!lab[q-w]){lab[q-w]=id;st.push(q-w);}if(y<h-1&&m[q+w]&&!lab[q+w]){lab[q+w]=id;st.push(q+w);}}
+  if(a>best){best=a;bestId=id;}}
+ {const cid=lab[((h>>1)*w)+(w>>1)];if(cid){let a=0;for(let p=0;p<lab.length;p++)if(lab[p]===cid)a++;if(a>=w*h*0.15){best=a;bestId=cid;}}}
+ if(best<w*h*0.15)return full;
+ let si=0,ni=0,so=0,no=0;for(let p=0;p<lab.length;p++){if(lab[p]===bestId){si+=bl[p];ni++;}else{so+=bl[p];no++;}}
+ if(!no||(si/ni-so/no)<30)return full;          /* pas d'arriere-plan net : la feuille remplit la photo */
+ let tl=null,tr=null,br=null,bo=null;
+ for(let p=0;p<lab.length;p++){if(lab[p]!==bestId)continue;const x=p%w,y=(p/w)|0,s1=x+y,s2=x-y;
+  if(!tl||s1<tl[2])tl=[x,y,s1];if(!br||s1>br[2])br=[x,y,s1];if(!tr||s2>tr[2])tr=[x,y,s2];if(!bo||s2<bo[2])bo=[x,y,s2];}
+ const q=[tl,tr,br,bo].map(p=>[Math.min(c.width,(p[0]+.5)/k),Math.min(c.height,(p[1]+.5)/k)]);
+ const a=polyArea(q);if(a<c.width*c.height*0.15||a>c.width*c.height*0.9)return full;return q;}
+function warpA4(c,q){const sw=c.width,sh=c.height,sd=c.getContext('2d').getImageData(0,0,sw,sh).data;
+ const H=homog([[0,0],[A4W,0],[A4W,A4H],[0,A4H]],q);
+ const o=document.createElement('canvas');o.width=A4W;o.height=A4H;const og=o.getContext('2d'),od=og.createImageData(A4W,A4H),D=od.data;
+ for(let y=0;y<A4H;y++)for(let x=0;x<A4W;x++){const X=x+.5,Y=y+.5,z=H[6]*X+H[7]*Y+H[8];
+  const u=Math.max(0,Math.min(sw-1.001,(H[0]*X+H[1]*Y+H[2])/z-.5)),v=Math.max(0,Math.min(sh-1.001,(H[3]*X+H[4]*Y+H[5])/z-.5));
+  const x0=u|0,y0=v|0,fx=u-x0,fy=v-y0,i=(y0*sw+x0)*4,j=i+sw*4,k=(y*A4W+x)*4;
+  for(let ch=0;ch<3;ch++){const a=sd[i+ch]*(1-fx)+sd[i+4+ch]*fx,b=sd[j+ch]*(1-fx)+sd[j+4+ch]*fx;D[k+ch]=a*(1-fy)+b*fy;}D[k+3]=255;}
+ og.putImageData(od,0,0);return o;}
+function evenLight(o){const W=o.width,H=o.height,g=o.getContext('2d'),im=g.getImageData(0,0,W,H),D=im.data,B=16,bw=Math.ceil(W/B),bh=Math.ceil(H/B);
+ let bg=new Float32Array(bw*bh*3);
+ for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){let m0=0,m1=0,m2=0;for(let y=by*B;y<Math.min(H,by*B+B);y+=2)for(let x=bx*B;x<Math.min(W,bx*B+B);x+=2){const i=(y*W+x)*4;if(D[i]>m0)m0=D[i];if(D[i+1]>m1)m1=D[i+1];if(D[i+2]>m2)m2=D[i+2];}const k=(by*bw+bx)*3;bg[k]=m0;bg[k+1]=m1;bg[k+2]=m2;}
+ for(let pass=0;pass<3;pass++){const nb=new Float32Array(bg.length);for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++)for(let ch=0;ch<3;ch++){let s=0,n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=by+dy,xx=bx+dx;if(yy<0||xx<0||yy>=bh||xx>=bw)continue;s+=bg[(yy*bw+xx)*3+ch];n++;}nb[(by*bw+bx)*3+ch]=s/n;}bg=nb;}
+ const lut=new Uint8Array(1024);for(let i=0;i<1024;i++)lut[i]=Math.round(255*Math.pow(Math.min(1,i/1023*1.25*245/255),1.25));
+ for(let y=0;y<H;y++){const fy=Math.max(0,Math.min(bh-1.001,y/B-.5)),y0=fy|0,ty=fy-y0;for(let x=0;x<W;x++){const fx=Math.max(0,Math.min(bw-1.001,x/B-.5)),x0=fx|0,tx=fx-x0,i=(y*W+x)*4;
+  for(let ch=0;ch<3;ch++){const a=(y0*bw+x0)*3+ch,b=a+3,c2=a+bw*3,d2=c2+3;const bv=(bg[a]*(1-tx)+bg[b]*tx)*(1-ty)+(bg[c2]*(1-tx)+bg[d2]*tx)*ty;const r=D[i+ch]/Math.max(bv,1)/1.25;D[i+ch]=lut[Math.min(1023,Math.round(r*1023))];}}}
+ g.putImageData(im,0,0);return o;}
+function prepSheet(c,quad){const q=quad||sheetQuad(c);return {canvas:evenLight(warpA4(c,q)),quad:q};}
+function fixCorners(i){const pg=EX.pages[i];if(!pg||!pg.src)return;const c=pg.src,maxW=Math.min(340,window.innerWidth-60),k=maxW/c.width,W=Math.round(c.width*k),H=Math.round(c.height*k);
+ let q=(pg.quad||[[0,0],[c.width,0],[c.width,c.height],[0,c.height]]).map(p=>[p[0]*k,p[1]*k]);
+ showModal('<h2>פינות הדף</h2><p class="small muted">גררו את ארבע הנקודות האדומות לפינות הדף, ואז שמרו.</p><div class="js-fc" style="position:relative;width:'+W+'px;height:'+H+'px;margin:8px auto;touch-action:none"><img src="'+c.toDataURL('image/jpeg',.8)+'" style="width:100%;height:100%;display:block" alt=""><svg class="js-fc-svg" width="'+W+'" height="'+H+'" style="position:absolute;left:0;top:0;pointer-events:none"></svg>'+[0,1,2,3].map(j=>'<span data-h="'+j+'" style="position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#d1242f;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)"></span>').join('')+'</div><div class="row"><button type="button" class="gbtn sm js-fc-ok">שמירה</button><button type="button" class="gbtn ghost sm js-fc-full">כל התמונה</button></div>');
+ const box=$('.js-fc'),hs=box.querySelectorAll('[data-h]');
+ const draw=()=>{hs.forEach((h,j)=>{h.style.left=q[j][0]+'px';h.style.top=q[j][1]+'px';});$('.js-fc-svg').innerHTML='<polygon points="'+q.map(p=>p.join(',')).join(' ')+'" fill="rgba(209,36,47,.12)" stroke="#d1242f" stroke-width="2"/>';};draw();
+ let drag=-1;
+ box.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');if(!h)return;drag=+h.dataset.h;box.setPointerCapture(e.pointerId);e.preventDefault();});
+ box.addEventListener('pointermove',e=>{if(drag<0)return;const r=box.getBoundingClientRect();q[drag]=[Math.max(0,Math.min(W,e.clientX-r.left)),Math.max(0,Math.min(H,e.clientY-r.top))];draw();});
+ box.addEventListener('pointerup',()=>{drag=-1;});
+ $('.js-fc-full').addEventListener('click',()=>{q=[[0,0],[W,0],[W,H],[0,H]];draw();});
+ $('.js-fc-ok').addEventListener('click',async()=>{const quad=q.map(p=>[p[0]/k,p[1]/k]);closeModal();await replacePage(i,quad);});}
+async function replacePage(i,quad){const pg=EX.pages[i];if(!pg)return;const r=prepSheet(pg.src,quad);const blob=await canvasBlob(r.canvas,'image/jpeg',.9);URL.revokeObjectURL(pg.url);const url=URL.createObjectURL(blob);const img=await loadImg(url);
+ Object.assign(pg,{blob,url,img,w:r.canvas.width,h:r.canvas.height,quad:r.quad,notes:[]});renderThumbs();if(!$('.js-x-editor').hidden)renderExamPages();}
+async function addPageCanvas(c,raw){const src=c;let quad=null;if(!raw){try{const r=prepSheet(c);c=r.canvas;quad=r.quad;}catch(e){}}const blob=await canvasBlob(c,'image/jpeg',.9);const url=URL.createObjectURL(blob);const img=await loadImg(url);EX.pages.push({blob,url,img,w:c.width,h:c.height,notes:[],src:raw?null:src,quad});}
+async function onExamFiles(files){const st=$('.js-x-status');st.textContent='קורא את הדפים, מיישר אותם לדף A4 ומנקה את הרקע…';
   try{for(const f of Array.from(files||[])){const cs=await fileToCanvases(f,2000);for(const c of cs)await addPageCanvas(c);}st.textContent='';}
   catch(e){st.textContent=e&&e.code==='lib'?'לא הצלחתי לפתוח PDF כאן. צלמו את הדפים או שמרו אותם כתמונות.':'לא הצלחתי לקרוא את הקובץ.';}
   EX.done=false;renderThumbs();}
 $$('.js-x-files').forEach(inp=>inp.addEventListener('change',e=>{onExamFiles(e.target.files);e.target.value='';}));
 $('.js-x-thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b||EX.busy)return;const pg=EX.pages.splice(+b.dataset.del,1)[0];if(pg)URL.revokeObjectURL(pg.url);renderThumbs();if(!EX.pages.length){$('.js-x-editor').hidden=true;}else renderExamPages();});
+$('.js-x-thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b||EX.busy)return;fixCorners(+b.dataset.fix);});
+function refsInfo(){$('.js-x-refs-n').textContent=EX.refs.length?EX.refs.length+' עבודות בדוקות ישמשו כדוגמה':'';$('.js-x-refs-clear').hidden=!EX.refs.length;}
+$('.js-x-refs').addEventListener('change',async e=>{const fs=Array.from(e.target.files||[]);e.target.value='';const st=$('.js-x-status');st.textContent='מיישר את העבודות הבדוקות…';
+ try{for(const f of fs){const cs=await fileToCanvases(f,2000);for(const c of cs){if(EX.refs.length>=2)break;EX.refs.push(await canvasBlob(prepSheet(c).canvas,'image/jpeg',.85));}}st.textContent='';}catch(x){st.textContent='לא הצלחתי לקרוא את הקובץ.';}refsInfo();});
+$('.js-x-refs-clear').addEventListener('click',()=>{EX.refs=[];refsInfo();});
 $('.js-x-keyphoto').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const st=$('.js-x-status');
   if(aiState!=='on'||!canImages){st.textContent='קריאת המחוון מתמונה צריכה חיבור ל-AI.';return;}
   st.textContent='קורא את המחוון…';try{const cs=await fileToCanvases(f,1800);let all='';for(const c of cs.slice(0,4)){const b=await canvasBlob(c);all+=(await aiText('Transcribe this answer key / marking scheme of an Israeli exam exactly, in its original language. Keep question numbers, final answers and points. Write math in plain Unicode (x², √, ·, /), no LaTeX. Reply with the transcription only.',{images:b,max:2500}))+'\n';}
@@ -1827,7 +1898,7 @@ async function demoExam(){
   const Q=[['1. (20 נק׳) פתרו את המשוואה: 2x + 3 = 11',['2x = 8','x = 4']],['2. (20 נק׳) גזרו את הפונקציה: f(x) = x²·ln x',["f'(x) = 2x·ln x"]],['3. (30 נק׳) פתרו את אי-השוויון: x² − 5x + 6 < 0',['(x−2)(x−3) < 0','x < 2  או  x > 3']],['4. (30 נק׳) בסדרה חשבונית a₁ = 3 ו-d = 4. מצאו את a₁₀',['a₁₀ = 3 + 9·4 = 39']]];
   Q.forEach((q,i)=>{const y=270+i*360;x.textAlign='right';x.direction='rtl';x.fillStyle='#111';x.font='30px Rubik, Arial';x.fillText(q[0],1150,y);
     x.fillStyle='#1d3fa8';x.font='700 54px "Amatic SC", Rubik, Arial';x.direction='ltr';x.textAlign='left';q[1].forEach((l,j)=>x.fillText(l,560,y+80+j*70));});
-  await addPageCanvas(c);EX.demo=true;
+  await addPageCanvas(c,true);EX.demo=true;
   if(!EX.info.title)EX.info.title='מבחן לדוגמה · נגזרות ואי-שוויונות';if(!EX.info.student)EX.info.student='נועה כהן';
   if(!EX.info.key)EX.info.key='1. x = 4 (20)\n2. f\'(x) = 2x·ln x + x (20; 12 על כלל מכפלה בלי האיבר השני)\n3. 2 < x < 3 (30)\n4. a₁₀ = 39 (30)';
   renderExamTab();}
@@ -1836,13 +1907,13 @@ $('.js-x-demo').addEventListener('click',()=>{if(EX.busy)return;demoExam();});
 
 /* AI correction, page by page, marks appear as each page is done */
 function examPrompt(i,n){const I=EX.info;const prev=[];EX.pages.slice(0,i).forEach(pg=>pg.notes.forEach(nt=>{if(nt.q)prev.push(nt.q+': '+(nt.points||nt.kind));}));
-  return 'You are an experienced, fair Israeli bagrut examiner correcting page '+(i+1)+' of '+n+' of a student\'s handwritten exam (photo attached).\n'+
+  return 'You are an experienced, fair Israeli bagrut examiner correcting page '+(i+1)+' of '+n+' of a student\'s handwritten exam (the LAST attached image).\n'+
   'Exam: '+(I.title||'—')+'; subject: '+(XSUB[I.sub]||I.sub)+'; level: '+I.units+' יחידות לימוד; total points of the exam: '+(Number(I.max)||100)+'.\n'+
-  'Teacher\'s answer key / rubric (may be empty: then solve every question yourself, carefully):\n<<<\n'+(I.key||'')+'\n>>>\n'+
+  'Teacher\'s answer key / rubric (may be empty: then solve every question yourself, carefully):\n<<<\n'+(I.key||'')+'\n>>>\n'+(EX.refs&&EX.refs.length?'The first '+EX.refs.length+' image(s) are copies of the SAME exam already corrected by this teacher (her marks, comments and score are on them). Learn her standard from them: what earns full marks, how much she deducts, her short comments and where she writes them. Grade the last image exactly the same way.\n':'')+
   (prev.length?'Already graded on previous pages: '+prev.join('; ')+'\n':'')+
   'Instructions:\n- Find every question or sub-question answered on THIS page. Judge the final answer AND the method; follow the rubric when given (partial credit for a correct method).\n'+
   '- Points: use the points printed on the exam or in the rubric. If unknown, use null.\n- Double-check every computation before judging.\n'+
-  '- Comments are written by hand on the paper by the teacher, so keep them very short (max 8 words), in Hebrew, in a teacher\'s voice (e.g. "חסר + x", "טעות בסימן", "יפה!"). Empty when fully correct.\n'+
+  '- Grade like this teacher: the main idea earns the points; do not deduct for an imprecise word when the understanding is shown elsewhere (text or drawing); deductions usually go in steps of 5; when a conclusion is missing, deduct a little and write the missing part briefly as the comment.\n'+'- Comments are written by hand on the paper by the teacher, so keep them very short (max 8 words), in Hebrew, in a teacher\'s voice (e.g. "חסר + x", "טעות בסימן", "יפה!"). Empty when fully correct.\n'+
   '- Position: for each item give x,y = where the teacher should write the mark, as fractions of the image width (0 = left edge) and height (0 = top): in empty space beside the END of that answer, never on top of the student\'s writing.\n'+
   '- If something is unreadable: verdict "partial", comment "לא קריא".\n'+
   'Reply with only this JSON: {"items":[{"q":"1א","verdict":"ok"|"partial"|"wrong","points":number|null,"max":number|null,"comment":"","x":0.0,"y":0.0}]'+(i===n-1?',"final_comment":"one short encouraging sentence in Hebrew for the whole exam, max 8 words"':'')+'}';}
@@ -1856,7 +1927,7 @@ async function correctExam(){
     for(let i=0;i<EX.pages.length;i++){const pg=EX.pages[i];st.innerHTML='<span class="thinking"><i></i><i></i><i></i> בודק את עמוד '+(i+1)+' מתוך '+EX.pages.length+'…</span>';
       pg.checking=true;renderExamPages();let d;
       if(!useAI){await new Promise(r=>setTimeout(r,900));d={items:DEMO_NOTES.map(n=>({q:n.q,verdict:n.kind,points:+n.points.split('/')[0],max:+n.points.split('/')[1],comment:n.text,x:n.x,y:n.y})),final_comment:'עבודה טובה! לחזור על אי-שוויונות'};}
-      else{const txt=await aiText(examPrompt(i,EX.pages.length),{images:await shrink(pg.blob),signal:EX.ctl.signal,tier:'complex',max:2400});d=looseJSON(txt);}
+      else{const txt=await aiText(examPrompt(i,EX.pages.length),{images:(EX.refs||[]).concat([pg.blob]),signal:EX.ctl.signal,tier:'complex',max:2400});d=looseJSON(txt);}
       pg.checking=false;
       (d.items||[]).forEach((it,k)=>{const kind=['ok','partial','wrong'].includes(it.verdict)?it.verdict:'partial';const x=Math.min(.95,Math.max(.05,Number(it.x)||.15)),y=Math.min(.95,Math.max(.01,Number(it.y)||(.12+k*.18)));
         pg.notes.push({id:'n'+i+'_'+k+'_'+Date.now().toString(36),q:String(it.q||''),kind,points:it.points!=null&&it.max!=null?it.points+'/'+it.max:'',text:String(it.comment||'').slice(0,80),x,y,scale:1,ai:true});});
