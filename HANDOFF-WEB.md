@@ -12,6 +12,13 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - `docs/espace-profs-methode.md` : la méthode de correction dans l'écriture du prof (demande de Gabriel du 21/10), décrite pour être reportée dans l'appli.
   **À valider par Gabriel.**
 
+## Fait le 02/12 (suite) : mise au propre v2, copie י׳-03, QI de la mémoire
+
+- `scripts/feuille-a4.py` v2 : détection de la feuille par sa faible couleur (marche sur nappe, table, main), le hors-feuille devient blanc, trous de spirale nettoyés, `rot=-90` pour les photos prises de côté. Testé sur les 25 photos du lot 10.
+- **Pour Hermes :** reporter la même idée dans l'espace profs (`sheetQuad` en JavaScript) : seuil sur la saturation (papier < 55/255) et la luminosité, plus grande tache, trous bouchés, puis tout le hors-feuille en blanc après redressement.
+- Copie י׳-03 (pas de marque de la prof) corrigée sans demander, comme Gabriel l'a fixé : proposition 48 sur les pages reçues.
+- Indice « QI de la mémoire » défini dans la mémoire OCR privée ; point de départ 101. Pour le faire monter : noter à l'aveugle une copie déjà corrigée à chaque lot.
+
 ## Fait le 02/12 : lot 10, maths (règle : tout enregistrer automatiquement)
 
 - Nouveau barème `data/baremes/maths-10-571-turB.json` (20/20/16/12/32), tiré du corrigé de la prof.
