@@ -1,6 +1,6 @@
 # Côté assistant web — point d'étape
 
-Dernière mise à jour : **1er décembre 2026** (soir).
+Dernière mise à jour : **2 décembre 2026**.
 
 Depuis le 12 novembre 2026, l'assistant web écrit directement dans ce dépôt, avec l'accord de Gabriel.
 À chaque séance, l'assistant web commence par un `git pull` et lit HANDOFF.md et DECISIONS.md.
@@ -11,6 +11,14 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - la version web de référence (`espace-profs/`, en ligne) : la version web de l'appli, avec l'**espace profs** complet (voir le README du dossier).
 - `docs/espace-profs-methode.md` : la méthode de correction dans l'écriture du prof (demande de Gabriel du 21/10), décrite pour être reportée dans l'appli.
   **À valider par Gabriel.**
+
+## Fait le 02/12 : lot 10, maths (règle : tout enregistrer automatiquement)
+
+- Nouveau barème `data/baremes/maths-10-571-turB.json` (20/20/16/12/32), tiré du corrigé de la prof.
+- Copie non corrigée de י׳ corrigée en rouge sur la feuille, après remise en A4 : proposition 95. Livrée à Gabriel, hors du dépôt. Mémoire OCR privée : 105 copies (lot 10).
+- Leçon de notation en maths : réponse fausse = item entier retiré ; démarche juste mais incomplète = retrait partiel. L'arrondi en cours de calcul reste une question ouverte (dans le barème).
+- **Pour Hermes :** la police manuscrite rouge n'a pas les lettres α et √ ; l'espace profs doit prévoir une police de secours pour écrire des formules sur la copie.
+- Règle de Gabriel (02/12) : après chaque correction, enregistrer toujours le lot dans la mémoire OCR et dans le dépôt, sans étape oubliée.
 
 ## Fait le 01/12 : aucun nom d'IA dans l'application (règle de Gabriel)
 

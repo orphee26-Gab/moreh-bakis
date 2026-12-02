@@ -180,3 +180,11 @@ Premier cas, histoire de ח׳5 (lot du 01/12) : barème `data/baremes/histoire-8
 - Les photos des copies sont envoyées à l'IA : consentement et Amendement 13 à traiter avec l'avocat.
 - À vérifier : la correction officielle du bagrout passe sans doute par le système du ministère.
   L'outil vise d'abord les contrôles en classe et les מתכונות.
+
+## Maths : leçons du lot du 02/12/2026
+
+- Lire d'abord le corrigé de la prof : il donne les points de chaque partie (ex. 7, 7, 6) et les résultats attendus.
+- Réponse fausse : l'item entier est retiré. Démarche juste mais réponse incomplète (ex. résultat laissé avec une lettre auxiliaire au lieu des données de l'énoncé) : retrait partiel, environ la moitié.
+- Arrondi en cours de calcul : signaler, proposer un petit retrait et le marquer comme hypothèse à faire valider.
+- Pages de cahier sans nom : les rattacher à la copie par la date, l'écriture et la suite des questions, et l'indiquer comme « probable ».
+- Écriture des formules en rouge sur la copie : prévoir une police de secours pour α, √ et les flèches.

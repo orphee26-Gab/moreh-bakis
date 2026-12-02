@@ -1,0 +1,51 @@
+{
+  "id": "maths-10-571-turB",
+  "subject": "math",
+  "grade": "10",
+  "name": {
+    "he": "מבחן במתמטיקה כיתה י׳, שאלון 571, טור B: גאומטריה וטריגונומטריה, אנליזה",
+    "fr": "Contrôle de maths de 10e (questionnaire 571, série B) : géométrie et trigonométrie, analyse"
+  },
+  "status": "draft",
+  "source": "Sujet et corrigé de la prof (points écrits par question et par partie), transmis par Gabriel le 02/12/2026 avec des copies d'élèves. Copies, lecture et correction gardées hors du dépôt, dans la mémoire OCR privée du projet (lot 10).",
+  "gradingType": "math-steps",
+  "questions": [
+    { "id": "1", "points": 20, "fr": "Triangle rectangle ABC, CD ⊥ AB, angle A = α, AC = b", "parts": [
+      { "id": "1א-CD", "fr": "CD en fonction de b et α (étape)", "points": 7 },
+      { "id": "1א", "fr": "DB en fonction de b et α", "points": 7 },
+      { "id": "1ב", "fr": "b si α = 60° et BD = 15", "points": 6 } ] },
+    { "id": "2", "points": 20, "fr": "Cordes AB ⊥ CD, E et F milieux", "parts": [
+      { "id": "2א", "fr": "Démontrer que OEGF est un rectangle", "points": 10 },
+      { "id": "2ב", "fr": "AB = 11, CD = 9, BG = 2, OE = 1,5 : (1) OF ; (2) distance de D à AB", "points": 10 } ] },
+    { "id": "3", "points": 16, "fr": "Compléter deux graphes pour x < 0, version paire et impaire", "parts": [
+      { "id": "3-graphe1", "points": 8, "fr": "4 × 2" },
+      { "id": "3-graphe2", "points": 8, "fr": "4 × 2" } ] },
+    { "id": "4", "points": 12, "fr": "Paire, impaire ou ni l'une ni l'autre, avec justification", "parts": [
+      { "id": "4א", "points": 4 }, { "id": "4ב", "points": 4 }, { "id": "4ג", "points": 4 } ] },
+    { "id": "5", "points": 32, "fr": "Dériver", "parts": [
+      { "id": "5א", "points": 8 }, { "id": "5ב", "points": 8 }, { "id": "5ג", "points": 8 }, { "id": "5ד", "points": 8 } ] }
+  ],
+  "total": 100,
+  "expected": {
+    "1א-CD": "CD = b·sinα",
+    "1א": "DB = b·sinα·tanα (si l'élève passe par l'angle B, il doit remplacer x = 90° − α)",
+    "1ב": "15 = b·sin60°·tan60° = 1,5b, donc b = 10 (valeurs exactes, sans arrondi)",
+    "2א": "OE ⊥ AB et OF ⊥ CD (le rayon vers le milieu d'une corde lui est perpendiculaire), AB ⊥ CD : trois angles droits, donc rectangle",
+    "2ב": "EB = 5,5 ; EG = 5,5 − 2 = 3,5 = OF ; FD = 4,5 ; GF = OE = 1,5 ; distance de D à AB = GD = 6",
+    "4א": "2x⁵ + 8x³ − x : impaire (f(−x) = −f(x))",
+    "4ב": "5x⁴ − 2x² + 6 : paire",
+    "4ג": "x⁵ − 2x³ − 5 : ni paire ni impaire",
+    "5א": "6x⁵ + 3x²",
+    "5ב": "−4",
+    "5ג": "2x⁷ − 2x²",
+    "5ד": "(12x⁵ + 1)/3 = 4x⁵ + 1/3"
+  },
+  "teacherNotation": [
+    "Points de chaque partie entourés dans le corrigé (7, 7, 6 ; 10, 10 ; 4 × 2 ; 4 ; 4 × 8 = 32).",
+    "Réponse fausse : l'item entier est retiré (−4, −8). Démarche juste mais incomplète : retrait partiel (−3).",
+    "Note entourée en haut de la feuille de sujet, remarque courte (« כל הכבוד », « לחזור לסעיף ב »)."
+  ],
+  "openQuestions": [
+    "Combien retirer pour un arrondi en cours de calcul (9,95 au lieu de 10) ? Proposition : −2, à faire valider par la prof."
+  ]
+}
