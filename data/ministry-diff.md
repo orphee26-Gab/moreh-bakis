@@ -1,6 +1,6 @@
 # Le ministère a publié des changements
 
-Vérification du 29 novembre 2026 à 15:58 (heure de Jérusalem). Référence précédente : 2026-11-15T12:31:44.521Z.
+Vérification du 6 décembre 2026 à 16:12 (heure de Jérusalem). Référence précédente : 2026-11-29T13:58:26.917Z.
 
 **Bilan : 0 fichier ajouté, 1 modifié, 0 retiré.**
 
@@ -11,6 +11,6 @@ Vérification du 29 novembre 2026 à 15:58 (heure de Jérusalem). Référence pr
 **Fichiers modifiés (1)**
 
 - [bagrut-questions-new.pdf](https://meyda.education.gov.il/files/Pop/0files/matmatika/Chativa-Elyona/new-curriculum/bagrut-questions-new.pdf)
-  - Taille : 1 936 065 octets → 3 991 octets
+  - Taille : 3 991 octets → 1 936 065 octets
 
 _Rapport généré par `scripts/watch-ministry.mjs` ; la référence est dans `data/ministry-snapshot.json`._
