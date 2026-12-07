@@ -11,6 +11,13 @@
 body{margin:0;background:#F3F5F8;font-family:Heebo,Arial,sans-serif}
 a{color:#1F4E9E}a:hover{color:#163A78}
 [hidden]{display:none!important}
+@keyframes mbspin{to{transform:rotate(360deg)}}
+@keyframes mbstripe{from{background-position:0 0}to{background-position:40px 0}}
+@keyframes mbpulse{0%,100%{opacity:.55}50%{opacity:1}}
+.mb-spin{width:44px;height:44px;border-radius:50%;border:5px solid #DCE4F2;border-top-color:#C8102E;animation:mbspin .9s linear infinite;flex:0 0 auto}
+.mb-bar{height:12px;border-radius:6px;background:#E8ECF2;overflow:hidden}
+.mb-bar>i{display:block;height:100%;width:0;border-radius:6px;background:repeating-linear-gradient(45deg,#1F4E9E 0 10px,#3F6EC0 10px 20px);background-size:40px 100%;animation:mbstripe 1s linear infinite;transition:width .6s ease}
+.mb-msg{animation:mbpulse 1.6s ease-in-out infinite}
 @media (max-width:720px){#sheet{zoom:.5}}
 @media (min-width:721px) and (max-width:1000px){#sheet{zoom:.8}}
 .demo-bar{position:sticky;top:0;z-index:5;background:#FFF1D6;color:#5C3A00;font:500 13px Heebo,sans-serif;text-align:center;padding:6px 10px}
@@ -480,6 +487,11 @@ a{color:#1F4E9E}a:hover{color:#163A78}
 <label style="flex: 1 1 200px; display: inline-flex; justify-content: center; align-items: center; min-height: 54px; border-radius: 12px; border: 1px solid #C9D3E3; background: #FFFFFF; color: #16233F; font-weight: 700; font-size: 16px; cursor: pointer">בחירה מהגלריה (כמה דפים)<input id="l-gal" type="file" accept="image/*" multiple hidden></label>
 </div>
 <p id="l-status" role="status" style="margin: 0; font-size: 14px; color: #33415C; min-height: 20px"></p>
+<div id="l-busy" hidden role="status" aria-live="polite" style="border: 2px solid #C8102E; border-radius: 14px; padding: 14px 16px; background: #FFF7F8; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 14px"><span class="mb-spin" aria-hidden="true"></span><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><b id="l-busy-t" style="font-size: 17px">האפליקציה עובדת…</b><span id="l-busy-m" class="mb-msg" style="font-size: 14px; color: #33415C"></span></div><span id="l-busy-s" dir="ltr" style="margin-right: auto; font: 800 22px Heebo, sans-serif; color: #C8102E">0s</span></div>
+<div class="mb-bar"><i id="l-busy-b"></i></div>
+<span style="font-size: 12px; color: #5A667D">אפשר להשאיר את המסך פתוח – בדרך כלל 20–40 שניות לעמוד.</span>
+</div>
 <div id="l-pages" style="display: flex; flex-wrap: wrap; gap: 12px"></div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
 <button type="button" id="l-go" disabled style="flex: 1 1 220px; min-height: 54px; border-radius: 12px; border: 0; background: #C8102E; color: #FFFFFF; font: 700 17px Heebo, sans-serif">3 · בדיקה ותיקון על הדף</button>
@@ -551,6 +563,10 @@ var FAM=['cl','au','de'].join('');var MODELS=[FAM+'-sonnet-4-6',FAM+'-sonnet-4-5
 var A4W=1240,A4H=1754,$=function(s){return document.getElementById(s);};
 var PAGES=[],REFS=[],KEYS=[],LAST=null,HELP=null;
 function st(t){$('l-status').textContent=t;}
+var BUSY=null;var TIPS=['קורא את כתב היד…','בודק כל חישוב…','משווה למחוון של המורה…','מחליט על הניקוד לכל סעיף…','כותב את התיקון באדום על הדף…'];
+function busy(on,title,frac){var box=$('l-busy');if(!on){if(BUSY){clearInterval(BUSY.t);BUSY=null;}box.hidden=true;return;}
+ if(!BUSY){BUSY={start:Date.now(),k:0,frac:0,t:setInterval(function(){var s=Math.round((Date.now()-BUSY.start)/1000);$('l-busy-s').textContent=s+'s';if(s%4===0){BUSY.k=(BUSY.k+1)%TIPS.length;$('l-busy-m').textContent=TIPS[BUSY.k];}BUSY.frac=Math.min(BUSY.frac+0.004,BUSY.cap||0.95);$('l-busy-b').style.width=Math.round(BUSY.frac*100)+'%';},1000)};$('l-busy-m').textContent=TIPS[0];$('l-busy-s').textContent='0s';}
+ box.hidden=false;if(title)$('l-busy-t').textContent=title;if(frac!=null){BUSY.frac=Math.max(BUSY.frac,frac);BUSY.cap=Math.min(0.97,frac+0.3);$('l-busy-b').style.width=Math.round(BUSY.frac*100)+'%';}}
 function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i);};i.onerror=rej;i.src=src;});}
 async function fileCanvas(f,max){var url=URL.createObjectURL(f);try{var im=await loadImg(url);var k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));var c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c;}finally{URL.revokeObjectURL(url);}}
 function blobOf(c,q){return new Promise(function(r){c.toBlob(function(b){r(b);},'image/jpeg',q||.88);});}
@@ -607,9 +623,9 @@ function fixCorners(i){var p=PAGES[i];if(!p||!p.src)return;var c=p.src,maxW=Math
  ov.querySelector('.fcx').onclick=function(){ov.remove();};
  ov.querySelector('.fco').onclick=async function(){var quad=q.map(function(a){return [a[0]/k,a[1]/k];});ov.remove();st('מיישר מחדש לפי הפינות שבחרתם…');var t=performance.now();var o=edgeClean(toA4(c,polyMask(c,quad)));var b=await blobOf(o,.9);URL.revokeObjectURL(p.url);p.canvas=o;p.blob=b;p.url=URL.createObjectURL(b);p.quad=quad;p.ms=Math.round(performance.now()-t);thumbs();st('הדף יושר מחדש.');};}
 function thumbs(){var h='';PAGES.forEach(function(p,i){h+='<figure style="margin:0;display:flex;flex-direction:column;gap:4px;align-items:center"><img src="'+p.url+'" alt="עמוד '+(i+1)+' אחרי יישור" style="width:150px;border:1px solid #DDE3EC;border-radius:6px"><figcaption style="font-size:12px;color:#5A667D">עמוד '+(i+1)+' · '+p.ms+' מ״ש</figcaption><div style="display:flex;gap:6px"><button type="button" data-fix="'+i+'" style="min-height:36px;padding:0 10px;border-radius:8px;border:1px solid #C9D3E3;background:#fff;color:#16233F;font:500 13px Heebo,sans-serif">פינות</button><button type="button" data-del="'+i+'" aria-label="הסרת עמוד '+(i+1)+'" style="min-height:36px;padding:0 10px;border-radius:8px;border:1px solid #C9D3E3;background:#fff;color:#C8102E;font:700 13px Heebo,sans-serif">הסרה</button></div></figure>';});$('l-pages').innerHTML=h;$('l-go').disabled=!PAGES.length;}
-async function addFiles(files,target){var t0=performance.now();var list=Array.from(files||[]);if(!list.length)return;st('מזהה את הדף, חותך לפי הגבולות ומיישר ל־A4…');
+async function addFiles(files,target){var t0=performance.now();var list=Array.from(files||[]);if(!list.length)return;st('');busy(true,'מזהה את הדף, חותך לפי הגבולות ומיישר ל־A4',0.1);await new Promise(function(r){setTimeout(r,30);});
  for(var i=0;i<list.length;i++){var s=performance.now();try{var r=await prep(list[i]);var c=r.canvas;var b=await blobOf(c,.9);var item={canvas:c,src:r.src,quad:r.quad,blob:b,url:URL.createObjectURL(b),ms:Math.round(performance.now()-s)};if(target==='p')PAGES.push(item);else if(target==='r'){if(REFS.length<2)REFS.push(item);}else KEYS.push(item);}catch(e){st('לא הצלחתי לקרוא תמונה אחת.');}}
- st(target==='p'?'הדפים מוכנים ('+((performance.now()-t0)/1000).toFixed(1)+' שנ׳). בדקו את התמונה ולחצו על "בדיקה".':'');
+ busy(false);st(target==='p'?'הדפים מוכנים ('+((performance.now()-t0)/1000).toFixed(1)+' שנ׳). בדקו את התמונה ולחצו על "בדיקה".':'');
  $('l-refinfo').textContent=(KEYS.length?KEYS.length+' דפי מחוון':'')+(KEYS.length&&REFS.length?' · ':'')+(REFS.length?REFS.length+' עבודות בדוקות':'');thumbs();}
 $('l-cam').onchange=function(e){addFiles(e.target.files,'p');e.target.value='';};
 $('l-gal').onchange=function(e){addFiles(e.target.files,'p');e.target.value='';};
@@ -646,11 +662,11 @@ function annotate(p,items,grade,first,final){var c=document.createElement('canva
  if(first&&grade!=null){g.save();g.strokeStyle=RED;g.lineWidth=6;g.beginPath();g.ellipse(150,110,85,58,-.12,0,Math.PI*2);g.stroke();g.fillStyle=RED;g.font='700 58px "Playpen Sans Hebrew", Heebo, sans-serif';g.textAlign='center';g.direction='ltr';g.fillText(String(grade),150,130);g.restore();}
  if(final)words(g,final,A4W/2,A4H-150,36,900);
  g.globalCompositeOperation='source-over';g.fillStyle='#8C97AB';g.font='22px Heebo, sans-serif';g.textAlign='right';g.direction='rtl';g.fillText('הצעת תיקון של "מורה בכיס" · לאישור המורה',A4W-40,A4H-30);return c;}
-$('l-go').onclick=async function(){if(!PAGES.length)return;var btn=$('l-go');btn.disabled=true;var t0=performance.now();$('l-out').hidden=true;
+$('l-go').onclick=async function(){if(!PAGES.length)return;var btn=$('l-go');btn.disabled=true;btn.textContent='בודק… נא להמתין';busy(true,'מכין את הדפים לבדיקה',0.02);var t0=performance.now();$('l-out').hidden=true;
  try{try{await document.fonts.load('700 40px "Playpen Sans Hebrew"');}catch(e){}
   var helpers=[];for(var i=0;i<KEYS.length;i++)helpers.push(await small(KEYS[i].canvas));for(i=0;i<REFS.length;i++)helpers.push(await small(REFS[i].canvas));
   var all=[],prev=[],final='';
-  for(i=0;i<PAGES.length;i++){st('בודק את עמוד '+(i+1)+' מתוך '+PAGES.length+'…');var d=parse(await ask(prompt(i,PAGES.length,prev),helpers.concat([await small(PAGES[i].canvas)])));
+  for(i=0;i<PAGES.length;i++){st('');busy(true,'בודק את עמוד '+(i+1)+' מתוך '+PAGES.length,i/PAGES.length);var d=parse(await ask(prompt(i,PAGES.length,prev),helpers.concat([await small(PAGES[i].canvas)])));
    var items=d.items||[];items.forEach(function(it){prev.push((it.q||'?')+': '+(it.points!=null?it.points+'/'+it.max:it.verdict));});all.push(items);if(d.final_comment)final=String(d.final_comment).slice(0,60);}
   var pts=0,mx=0;all.forEach(function(a){a.forEach(function(it){if(it.points!=null&&it.max!=null){pts+=Number(it.points)||0;mx+=Number(it.max)||0;}});});
   var total=Number($('l-max').value)||100,grade=mx?Math.round(pts/mx*total):null;
@@ -663,8 +679,8 @@ $('l-go').onclick=async function(){if(!PAGES.length)return;var btn=$('l-go');btn
   $('l-sum').innerHTML=card('תלמיד',$('l-code').value||'—')+card('ציון מוצע',grade!=null?grade:'—')+card('נקודות',pts+' / '+mx)+card('עמודים',PAGES.length);
   $('l-times').textContent='יישור הדפים: '+(prepMs/1000).toFixed(1)+' שנ׳ · בדיקה: '+secs+' שנ׳';
   LAST={items:[].concat.apply([],all).map(function(it){return {q:it.q,verdict:it.verdict,points:it.points,max:it.max,comment:it.comment};}),sub:$('l-sub').value,code:$('l-code').value};$('l-helpbox').innerHTML='';$('l-out').hidden=false;st('הבדיקה הסתיימה. גללו למטה לראות את הדפים המתוקנים.');$('l-out').scrollIntoView({behavior:'smooth'});}
- catch(e){st('הבדיקה נכשלה: '+(e&&e.message||e));}
- finally{btn.disabled=!PAGES.length;}};
+ catch(e){busy(false);st('הבדיקה נכשלה: '+(e&&e.message||e));}
+ finally{busy(false);btn.textContent='3 · בדיקה ותיקון על הדף';btn.disabled=!PAGES.length;}};
 function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function dec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))));}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -676,7 +692,7 @@ function helpHTML(H,teacher){var h='<div style="display:flex;flex-direction:colu
  if(H.mistakes&&H.mistakes.length){h+='<h2 style="margin:4px 0 0;font-size:18px;font-weight:700">מה לתקן</h2>';H.mistakes.forEach(function(m){h+='<div style="border:1px solid #DDE3EC;border-right:4px solid #C8102E;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px"><b>שאלה '+esc(m.q)+'</b><span style="color:#5A667D;font-size:14px">הטעות: '+esc(m.what)+'</span><span style="font-size:15px;line-height:1.55">'+esc(m.fix)+'</span></div>';});}
  if(H.exercises&&H.exercises.length){h+='<h2 style="margin:4px 0 0;font-size:18px;font-weight:700">תרגול</h2>';H.exercises.forEach(function(x,i){h+='<div style="border:1px solid #DDE3EC;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px"><b>'+(i+1)+'. <bdi>'+esc(x.q)+'</bdi></b>'+(x.hint?'<span style="font-size:14px;color:#5A667D">רמז: <bdi>'+esc(x.hint)+'</bdi></span>':'')+'<details><summary style="cursor:pointer;color:#1F4E9E;font-weight:700;min-height:32px">הצגת התשובה</summary><div style="padding-top:6px;font-size:15px"><bdi>'+esc(x.answer)+'</bdi></div></details></div>';});}
  return h+'</div>';}
-$('l-mkhelp').onclick=async function(){if(!LAST)return;var b=this;b.disabled=true;var box=$('l-helpbox');box.innerHTML='<p style="margin:0;color:#33415C">מכין דף חזרה לפי הטעויות…</p>';var t=performance.now();
+$('l-mkhelp').onclick=async function(){if(!LAST)return;var b=this;b.disabled=true;var box=$('l-helpbox');box.innerHTML='<div style="display:flex;align-items:center;gap:12px;border:2px solid #0E7A6E;border-radius:12px;padding:12px 14px;background:#F2FAF8" role="status"><span class="mb-spin" style="border-top-color:#0E7A6E" aria-hidden="true"></span><b class="mb-msg">מכין דף חזרה לפי הטעויות… (כ־15–30 שניות)</b></div>';var t=performance.now();
  try{HELP=parse(await ask(helpPrompt(),[]));HELP.sub=LAST.sub;HELP.code=LAST.code;
   box.innerHTML=helpHTML(HELP,true)+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" id="h-share" style="flex:1 1 180px;min-height:48px;border:0;border-radius:10px;background:#1F4E9E;color:#fff;font:700 15px Heebo,sans-serif">שליחה לתלמיד</button><button type="button" id="h-wa" style="min-height:48px;padding:0 14px;border:1px solid #C9D3E3;border-radius:10px;background:#fff;color:#16233F;font:500 15px Heebo,sans-serif">וואטסאפ</button><button type="button" id="h-copy" style="min-height:48px;padding:0 14px;border:1px solid #C9D3E3;border-radius:10px;background:#fff;color:#16233F;font:500 15px Heebo,sans-serif">העתקת קישור</button><a id="h-view" href="#" style="display:inline-flex;align-items:center;min-height:48px;padding:0 6px;font-weight:700">איך התלמיד רואה</a></div><p id="h-msg" style="margin:6px 0 0;font-size:13px;color:#0E7A6E">מוכן תוך '+((performance.now()-t)/1000).toFixed(0)+' שנ׳ · הקישור מכיל את הדף עצמו, בלי שם, ושום דבר לא נשמר בשרת.</p>';
   function link(){HELP.title=$('h-title').value;HELP.note=$('h-note').value.trim();return location.origin+location.pathname+'#eleve='+enc(HELP);}
