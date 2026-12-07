@@ -468,7 +468,8 @@ a{color:#1F4E9E}a:hover{color:#163A78}
 <main style="max-width: 1100px; margin: 0 auto; padding: 18px 16px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
 
 <section style="background: #FFFFFF; border: 1px solid #DDE3EC; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
-<h1 style="margin: 0; font-size: 22px; font-weight: 800">1 · המחוון של המורה <span style="font-size: 14px; font-weight: 400; color: #5A667D">(רשות, אבל משפר מאוד את הבדיקה)</span></h1>
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">1 · המחוון של המורה <span style="font-size: 14px; font-weight: 700; color: #C8102E">(חובה)</span></h1>
+<p style="margin: 0; font-size: 14px; color: #33415C">כדי שהבדיקה תהיה מדויקת כמו של המורה: כתבו את המחוון והניקוד, או צלמו את הפתרון, או צרפו עבודה שכבר בדקתם. המחוון בטקסט נשמר במכשיר הזה לפי מקצוע וכיתה.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
 <label style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5A667D">מקצוע<select id="l-sub" style="min-height: 44px; border: 1px solid #C9D3E3; border-radius: 8px; padding: 0 10px; font: 15px Heebo, sans-serif"><option>מתמטיקה</option><option>היסטוריה</option><option>גאוגרפיה</option><option>ביולוגיה</option><option>תנ״ך</option><option>אנגלית</option><option>פיזיקה</option><option>אחר</option></select></label>
 <label style="flex: 1 1 120px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5A667D">סה״כ נקודות<input id="l-max" type="number" value="100" style="min-height: 44px; border: 1px solid #C9D3E3; border-radius: 8px; padding: 0 10px; font: 15px Heebo, sans-serif"></label>
@@ -764,13 +765,30 @@ function tick(g,x,y,s,kind){g.save();g.strokeStyle=RED;g.lineWidth=Math.max(4,s*
 function words(g,txt,x,y,size,maxW,align){g.save();g.fillStyle=RED;g.font='700 '+size+'px "Playpen Sans Hebrew", Heebo, sans-serif';g.direction='rtl';g.textAlign=align||'center';
  var ws=String(txt).split(' '),line='',lines=[];ws.forEach(function(w){var t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){lines.push(line);line=w;}else line=t;});if(line)lines.push(line);
  lines.forEach(function(l,i){g.fillText(l,x,y+i*size*1.2);});g.restore();return lines.length*size*1.2;}
-function annotate(p,items,grade,first,final){var c=document.createElement('canvas');c.width=A4W;c.height=A4H;var g=c.getContext('2d');g.drawImage(p.canvas,0,0);g.globalCompositeOperation='multiply';
- items.forEach(function(it){var x=Math.min(.92,Math.max(.08,Number(it.x)||.85))*A4W,y=Math.min(.95,Math.max(.03,Number(it.y)||.1))*A4H,kind=['ok','partial','wrong'].indexOf(it.verdict)>=0?it.verdict:'partial';
-  tick(g,x,y,58,kind);var pts=(it.points!=null&&it.max!=null)?it.points+'/'+it.max:'';if(pts){g.save();g.fillStyle=RED;g.font='700 40px "Playpen Sans Hebrew", Heebo, sans-serif';g.textAlign='left';g.direction='ltr';g.fillText(pts,x+40,y+14);g.restore();}
-  if(it.comment)words(g,it.comment,Math.min(A4W-200,Math.max(200,x)),y+64,30,360);});
- if(first&&grade!=null){g.save();g.strokeStyle=RED;g.lineWidth=6;g.beginPath();g.ellipse(150,110,85,58,-.12,0,Math.PI*2);g.stroke();g.fillStyle=RED;g.font='700 58px "Playpen Sans Hebrew", Heebo, sans-serif';g.textAlign='center';g.direction='ltr';g.fillText(String(grade),150,130);g.restore();}
- if(final)words(g,final,A4W/2,A4H-150,36,900);
- g.globalCompositeOperation='source-over';g.fillStyle='#8C97AB';g.font='22px Heebo, sans-serif';g.textAlign='right';g.direction='rtl';g.fillText('הצעת תיקון של "מורה בכיס" · לאישור המורה',A4W-40,A4H-30);return c;}
+/* red marks never on the student's writing: ink map of the page + search for the nearest free spot */
+function inkMap(src){var S=4,w=Math.ceil(A4W/S),h=Math.ceil(A4H/S),t=document.createElement('canvas');t.width=w;t.height=h;var g=t.getContext('2d');g.drawImage(src,0,0,w,h);var d=g.getImageData(0,0,w,h).data,W1=w+1,I=new Int32Array(W1*(h+1));
+ for(var y=0;y<h;y++){var rs=0;for(var x=0;x<w;x++){var i=(y*w+x)*4,r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),lum=.299*r+.587*gg+.114*b,ink=(lum<170)||(mx-mn>75&&lum<195)?1:0;/* pen and pencil; the faint printed grid of squared paper is not writing */rs+=ink;I[(y+1)*W1+x+1]=I[y*W1+x+1]+rs;}}
+ return {S:S,w:w,h:h,I:I,W1:W1,boxes:[]};}
+function inkFrac(M,x0,y0,x1,y1){var S=M.S,a=Math.max(0,Math.floor(x0/S)),b=Math.max(0,Math.floor(y0/S)),c=Math.min(M.w,Math.ceil(x1/S)),e=Math.min(M.h,Math.ceil(y1/S));if(c<=a||e<=b)return 1;var s=M.I[e*M.W1+c]-M.I[b*M.W1+c]-M.I[e*M.W1+a]+M.I[b*M.W1+a];return s/((c-a)*(e-b));}
+function freeAt(M,x0,y0,x1,y1){if(x0<18||y0<18||x1>A4W-18||y1>A4H-58)return -1;for(var k=0;k<M.boxes.length;k++){var B=M.boxes[k];if(x0<B[2]+8&&x1>B[0]-8&&y0<B[3]+8&&y1>B[1]-8)return -1;}return inkFrac(M,x0-6,y0-6,x1+6,y1+6);}
+function placeBox(M,bw,bh,px,py){var best=null,bf=2;
+ for(var r=0;r<=900;r+=14){var n=r?Math.max(8,Math.round(2*Math.PI*r/18)):1;for(var k=0;k<n;k++){var an=k/n*2*Math.PI,cx=px+r*Math.cos(an),cy=py+r*.55*Math.sin(an),/* first look along the same line, then above/below */x0=cx-bw/2,y0=cy-bh/2,f=freeAt(M,x0,y0,x0+bw,y0+bh);if(f<0)continue;if(f<=.003){return [x0,y0,x0+bw,y0+bh,f];}if(f<bf){bf=f;best=[x0,y0,x0+bw,y0+bh,f];}}}
+ return best;}
+function layWords(g,txt,size,maxW){g.font='700 '+size+'px "Playpen Sans Hebrew", Heebo, sans-serif';var ws=String(txt).split(' '),line='',lines=[];ws.forEach(function(w){var t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){lines.push(line);line=w;}else line=t;});if(line)lines.push(line);var W=0;lines.forEach(function(l){W=Math.max(W,g.measureText(l).width);});return {lines:lines,w:W,h:lines.length*size*1.2,size:size};}
+function drawLines(g,L,x,y,align){g.save();g.fillStyle=RED;g.font='700 '+L.size+'px "Playpen Sans Hebrew", Heebo, sans-serif';g.direction='rtl';g.textAlign=align||'center';L.lines.forEach(function(l,i){g.fillText(l,x,y+L.size*.95+i*L.size*1.2);});g.restore();}
+function annotate(p,items,grade,first,final){var c=document.createElement('canvas');c.width=A4W;c.height=A4H;var g=c.getContext('2d');g.drawImage(p.canvas,0,0);var M=inkMap(p.canvas),ops=[];
+ if(first&&grade!=null){var B=placeBox(M,200,140,150,110)||[50,40,250,180,1];M.boxes.push(B);ops.push(function(){var cx=(B[0]+B[2])/2,cy=(B[1]+B[3])/2;g.save();g.strokeStyle=RED;g.lineWidth=6;g.beginPath();g.ellipse(cx,cy,88,58,-.12,0,Math.PI*2);g.stroke();g.fillStyle=RED;g.font='700 58px "Playpen Sans Hebrew", Heebo, sans-serif';g.textAlign='center';g.direction='ltr';g.fillText(String(grade),cx,cy+20);g.restore();});}
+ items.forEach(function(it){var px=Math.min(.92,Math.max(.08,Number(it.x)||.85))*A4W,py=Math.min(.95,Math.max(.03,Number(it.y)||.1))*A4H,kind=['ok','partial','wrong'].indexOf(it.verdict)>=0?it.verdict:'partial',pts=(it.points!=null&&it.max!=null)?it.points+'/'+it.max:'';
+  g.font='700 40px "Playpen Sans Hebrew", Heebo, sans-serif';var pw=pts?g.measureText(pts).width+12:0,tw=70,B=null,L=null;
+  for(var sz=30;sz>=20;sz-=5){L=it.comment?layWords(g,it.comment,sz,sz>=30?340:300):null;var bw=Math.max(tw+pw,L?L.w+8:0),bh=70+(L?L.h+6:0);B=placeBox(M,bw,bh,px,py);if(B&&B[4]<=.003)break;}
+  if(!B)return;M.boxes.push(B);(function(B,L,kind,pts,pw){ops.push(function(){var right=B[2];tick(g,right-34,B[1]+38,58,kind);if(pts){g.save();g.fillStyle=RED;g.font='700 40px "Playpen Sans Hebrew", Heebo, sans-serif';g.textAlign='right';g.direction='ltr';g.fillText(pts,right-tw-4,B[1]+52);g.restore();}if(L)drawLines(g,L,right-2,B[1]+70,'right');});})(B,L,kind,pts,pw);});
+ if(final){var F=null,FL=null;for(var fs=36;fs>=24;fs-=6){FL=layWords(g,final,fs,900);F=placeBox(M,FL.w+16,FL.h+8,A4W/2,A4H-150);if(F&&F[4]<=.003)break;}if(F){M.boxes.push(F);ops.push(function(){drawLines(g,FL,(F[0]+F[2])/2,F[1]+4,'center');});}}
+ g.globalCompositeOperation='multiply';ops.forEach(function(f){f();});
+ g.globalCompositeOperation='source-over';var FT='הצעת תיקון של "מורה בכיס" · לאישור המורה';
+ for(var fz=22;fz>=15;fz-=7){g.font=fz+'px Heebo, sans-serif';var fw=g.measureText(FT).width+10,done=false;
+  for(var yy=A4H-12-fz;yy>A4H-150&&!done;yy-=8)for(var xx=A4W-20;xx-fw>20&&!done;xx-=24){var x0=xx-fw;if(inkFrac(M,x0-4,yy-4,xx+4,yy+fz+6)<=.002&&!M.boxes.some(function(B){return x0<B[2]&&xx>B[0]&&yy<B[3]&&yy+fz>B[1];})){g.fillStyle='#8C97AB';g.textAlign='right';g.direction='rtl';g.fillText(FT,xx,yy+fz*.85);done=true;}}
+  if(done)break;}
+ return c;}
 /* ===== class mode: one batch = many students; pages grouped by the name read on each copy ===== */
 var RES=null,CUR=-1;
 function rkey(){return 'mb-roster-'+($('l-code').value||'').trim();}
@@ -826,7 +844,14 @@ $('l-csv').onclick=function(){if(!RES)return;var cls=($('l-code').value||'').tri
  var lines=['שם התלמיד,כיתה,ציון,נקודות,מתוך,צריך חיזוק'];RES.copies.forEach(function(cp,i){var g=copyGrade(cp);lines.push([cname(cp,i),cls,g.grade,g.pts,g.mx,needHelp(cp)?'כן':'לא'].map(q).join(','));});
  var blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='grades-class.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);};
 loadRoster();
-$('l-go').onclick=async function(){if(!PAGES.length)return;var btn=$('l-go');btn.disabled=true;btn.textContent='בודק… נא להמתין';busy(true,'מכין את הדפים לבדיקה',0.02);var t0=performance.now();$('l-out').hidden=true;
+function hasKey(){return !!($('l-key').value.trim()||KEYS.length||REFS.length);}
+function kkey(){return 'mb-key-'+$('l-sub').value+'-'+($('l-code').value||'').trim();}
+function loadKey(){try{var v=localStorage.getItem(kkey());if(v!=null&&!$('l-key').value.trim())$('l-key').value=v;}catch(e){}}
+$('l-key').addEventListener('input',function(){try{localStorage.setItem(kkey(),$('l-key').value);}catch(e){}});
+$('l-sub').addEventListener('change',loadKey);$('l-code').addEventListener('change',loadKey);loadKey();
+$('l-go').onclick=async function(){if(!PAGES.length)return;
+ if(!hasKey()){st('חסר המחוון של המורה: כתבו את המחוון והניקוד בשלב 1, או צלמו את הפתרון, או צרפו עבודה שכבר בדקתם – בלי זה הבדיקה לא תהיה מדויקת.');var k=$('l-key');k.style.borderColor='#C8102E';k.style.borderWidth='2px';k.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){k.focus();},400);return;}
+ $('l-key').style.borderColor='';$('l-key').style.borderWidth='';var btn=$('l-go');btn.disabled=true;btn.textContent='בודק… נא להמתין';busy(true,'מכין את הדפים לבדיקה',0.02);var t0=performance.now();$('l-out').hidden=true;
  try{try{await document.fonts.load('700 40px "Playpen Sans Hebrew"');}catch(e){}
   var helpers=[];for(var i=0;i<KEYS.length;i++)helpers.push(await small(KEYS[i].canvas));for(i=0;i<REFS.length;i++)helpers.push(await small(REFS[i].canvas));
   var pd=[],prev=[],failed=0,nameNow='';

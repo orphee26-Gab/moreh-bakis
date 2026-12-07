@@ -58,6 +58,11 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 07/12 : rouge hors de l'écriture, barème obligatoire
+- `annotate` réécrite : `inkMap` (encre à 1/4 de résolution, image intégrale), `placeBox` (recherche en ellipse aplatie autour de la position donnée par l'IA, sans encre ni autre marque), `layWords`/`drawLines`. Mention de bas de page placée seulement dans un espace libre.
+- `hasKey()` bloque la correction sans barème ; barème mémorisé en localStorage (`mb-key-<matière>-<classe>`).
+- Mesure de chevauchement : script Playwright (rouge sur encre réelle) — 18 % → 3 % sur une copie très chargée avant/après les deux étapes.
+
 ## Fait le 07/12 : mode classe (copies rattachées aux élèves)
 - `maquette-pro/#live` : champ « כיתה », liste d'élèves facultative (localStorage, clé `mb-roster-<classe>`), réponse IA étendue `student{name,class,new_copy}`, regroupement des pages (`regroup`), rapprochement des noms (`matchName`, distance d'édition + ordre prénom/nom), onglet classe (`renderClass`), dossier élève (`renderStudent`), export `grades-class.csv` (BOM UTF-8).
 - Sous chaque page : nom de l'élève reconnu (et « עמוד k מתוך n ») à la place du temps de préparation en millisecondes, à la demande de Gabriel ; avant la correction : « השם ייקרא בבדיקה ».
