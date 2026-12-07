@@ -9,3 +9,4 @@ server/.dev.vars
 .env.*
 *.zip
 tests/.tmp/
+bench/
