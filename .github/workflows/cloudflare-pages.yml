@@ -1,0 +1,38 @@
+# Publication privée sur Cloudflare Pages (site protégé par Cloudflare Access) + serveur de l'appli.
+# Ne fait rien tant que les secrets CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID ne sont pas ajoutés au dépôt.
+name: cloudflare-pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets présents ?
+        id: chk
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: if [ -n "$T" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "Secrets Cloudflare absents : rien à publier."; fi
+      - name: Préparer le site (sans les dossiers internes)
+        if: steps.chk.outputs.ok == '1'
+        run: |
+          mkdir dist
+          cp -r index.html manifest.webmanifest css js fonts icons i18n data espace-profs maquette-pro dist/ 2>/dev/null || true
+          printf '/*\n  X-Robots-Tag: noindex\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n' > dist/_headers
+      - name: Publier le site
+        if: steps.chk.outputs.ok == '1'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=moreh-bakis --branch=main
+      - name: Mettre à jour le serveur de l'appli
+        if: steps.chk.outputs.ok == '1'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: server
+          command: deploy

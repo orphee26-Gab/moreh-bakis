@@ -4,7 +4,7 @@ compatibility_date = "2026-01-01"
 
 [vars]
 # Sites autorisés à appeler le serveur (séparés par des virgules). Ajouter ici un futur nom de domaine.
-ALLOWED_ORIGINS = "https://orphee26-gab.github.io"
+ALLOWED_ORIGINS = "https://orphee26-gab.github.io,https://moreh-bakis.pages.dev"
 
 [observability]
 enabled = true
