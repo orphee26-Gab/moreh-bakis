@@ -60,6 +60,7 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 
 ## Fait le 07/12 : mode classe (copies rattachées aux élèves)
 - `maquette-pro/#live` : champ « כיתה », liste d'élèves facultative (localStorage, clé `mb-roster-<classe>`), réponse IA étendue `student{name,class,new_copy}`, regroupement des pages (`regroup`), rapprochement des noms (`matchName`, distance d'édition + ordre prénom/nom), onglet classe (`renderClass`), dossier élève (`renderStudent`), export `grades-class.csv` (BOM UTF-8).
+- Sous chaque page : nom de l'élève reconnu (et « עמוד k מתוך n ») à la place du temps de préparation en millisecondes, à la demande de Gabriel ; avant la correction : « השם ייקרא בבדיקה ».
 - Corrigé au passage : `prompt()` de la page masquait `window.prompt` dans le repli « copier le lien ».
 
 ## Fait le 07/12 : recadrage automatique des copies (v3)
