@@ -17,7 +17,7 @@ a{color:#1F4E9E}a:hover{color:#163A78}
 </style>
 </head>
 <body>
-<div class="demo-bar">מקט להמחשה בלבד · הנתונים, הזמנים והסריקה מדומים · <a href="../espace-profs/#teacher" style="color:#5C3A00;font-weight:700">לבדיקה אמיתית (בטא)</a></div>
+<div class="demo-bar">מקט · המסכים להמחשה · <a href="#live" style="color:#5C3A00;font-weight:700">לצילום ובדיקה אמיתית (בטא)</a></div>
 <section class="view" id="v-main">
 <div dir="rtl" style="min-height: 100vh; background: #F3F5F8; color: #18233A; font-family: Heebo, Arial, sans-serif">
 
@@ -154,7 +154,7 @@ a{color:#1F4E9E}a:hover{color:#163A78}
 <span style="position: absolute; bottom: 14px; left: 14px; background: rgba(22,35,63,0.85); color: #FFFFFF; font-size: 13px; padding: 6px 10px; border-radius: 8px">הרקע (מפה, יד, שולחן) יוסר אוטומטית</span>
 </div>
 <div style="display: flex; gap: 10px; flex-wrap: wrap">
-<button type="button" style="flex: 1 1 auto; min-height: 48px; border-radius: 10px; border: 0; background: #1F4E9E; color: #FFFFFF; font: 700 16px Heebo, sans-serif">צילום הדף</button>
+<a href="#live" style="flex: 1 1 auto; display: inline-flex; justify-content: center; align-items: center; min-height: 48px; border-radius: 10px; background: #1F4E9E; color: #FFFFFF; font: 700 16px Heebo, sans-serif; text-decoration: none">צילום הדף – בדיקה אמיתית</a>
 <button type="button" style="min-height: 48px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9D3E3; background: #FFFFFF; color: #16233F; font: 500 15px Heebo, sans-serif">תיקון פינות ידני</button>
 </div>
 </section>
@@ -446,6 +446,57 @@ a{color:#1F4E9E}a:hover{color:#163A78}
 </main>
 </div>
 </section>
+<section class="view" id="v-live" hidden>
+<div dir="rtl" style="min-height: 100vh; background: #F3F5F8; color: #18233A; font-family: Heebo, Arial, sans-serif">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px; min-height: 60px; background: #16233F; color: #FFFFFF">
+<div style="display: flex; align-items: center; gap: 12px">
+<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="7" fill="#FFFFFF"></rect><path d="M8 15.5l4.5 4.5L22 10" stroke="#C8102E" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-weight: 800; font-size: 19px">מורה בכיס</span>
+<span style="font-size: 13px; background: #FFF1D6; color: #8A5300; border-radius: 6px; padding: 2px 8px; font-weight: 700">בדיקה אמיתית · בטא</span>
+</div>
+<a href="#main" style="color: #D5DCEA; font-size: 14px">ללוח הבקרה</a>
+</header>
+<main style="max-width: 1100px; margin: 0 auto; padding: 18px 16px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+
+<section style="background: #FFFFFF; border: 1px solid #DDE3EC; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">1 · המחוון של המורה <span style="font-size: 14px; font-weight: 400; color: #5A667D">(רשות, אבל משפר מאוד את הבדיקה)</span></h1>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<label style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5A667D">מקצוע<select id="l-sub" style="min-height: 44px; border: 1px solid #C9D3E3; border-radius: 8px; padding: 0 10px; font: 15px Heebo, sans-serif"><option>מתמטיקה</option><option>היסטוריה</option><option>גאוגרפיה</option><option>ביולוגיה</option><option>תנ״ך</option><option>אנגלית</option><option>פיזיקה</option><option>אחר</option></select></label>
+<label style="flex: 1 1 120px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5A667D">סה״כ נקודות<input id="l-max" type="number" value="100" style="min-height: 44px; border: 1px solid #C9D3E3; border-radius: 8px; padding: 0 10px; font: 15px Heebo, sans-serif"></label>
+<label style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5A667D">קוד תלמיד<input id="l-code" type="text" value="י׳-01" style="min-height: 44px; border: 1px solid #C9D3E3; border-radius: 8px; padding: 0 10px; font: 15px Heebo, sans-serif"></label>
+</div>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5A667D">פתרון / מחוון בטקסט (שאלות, תשובות, ניקוד)<textarea id="l-key" rows="3" placeholder="למשל: 1א CD=b·sinα (7) · DB=b·sinα·tanα (7) · 1ב b=10 (6) ..." style="border: 1px solid #C9D3E3; border-radius: 8px; padding: 8px 10px; font: 15px Heebo, sans-serif"></textarea></label>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<label style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9D3E3; background: #FFFFFF; color: #16233F; font-weight: 500; cursor: pointer">צילום המחוון / פתרון המורה<input id="l-keyimg" type="file" accept="image/*" multiple hidden></label>
+<label style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9D3E3; background: #FFFFFF; color: #16233F; font-weight: 500; cursor: pointer">עבודה שהמורה כבר בדקה (עד 2)<input id="l-refimg" type="file" accept="image/*" multiple hidden></label>
+<span id="l-refinfo" style="font-size: 13px; color: #0E7A6E"></span>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DDE3EC; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 800">2 · צילום עבודת התלמיד</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<label style="flex: 1 1 200px; display: inline-flex; justify-content: center; align-items: center; min-height: 54px; border-radius: 12px; background: #1F4E9E; color: #FFFFFF; font-weight: 700; font-size: 17px; cursor: pointer">צילום דף<input id="l-cam" type="file" accept="image/*" capture="environment" hidden></label>
+<label style="flex: 1 1 200px; display: inline-flex; justify-content: center; align-items: center; min-height: 54px; border-radius: 12px; border: 1px solid #C9D3E3; background: #FFFFFF; color: #16233F; font-weight: 700; font-size: 16px; cursor: pointer">בחירה מהגלריה (כמה דפים)<input id="l-gal" type="file" accept="image/*" multiple hidden></label>
+</div>
+<p id="l-status" role="status" style="margin: 0; font-size: 14px; color: #33415C; min-height: 20px"></p>
+<div id="l-pages" style="display: flex; flex-wrap: wrap; gap: 12px"></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" id="l-go" disabled style="flex: 1 1 220px; min-height: 54px; border-radius: 12px; border: 0; background: #C8102E; color: #FFFFFF; font: 700 17px Heebo, sans-serif">3 · בדיקה ותיקון על הדף</button>
+<button type="button" id="l-clear" style="min-height: 54px; padding: 0 16px; border-radius: 12px; border: 1px solid #C9D3E3; background: #FFFFFF; color: #16233F; font: 500 15px Heebo, sans-serif">ניקוי</button>
+</div>
+</section>
+
+<section id="l-out" hidden style="background: #FFFFFF; border: 1px solid #DDE3EC; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-size: 22px; font-weight: 800">התוצאה</h2><span id="l-times" style="font-size: 14px; color: #5A667D"></span></div>
+<div id="l-sum" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px"></div>
+<div id="l-table" style="overflow-x: auto"></div>
+<div id="l-sheets" style="display: flex; flex-direction: column; gap: 16px; align-items: center"></div>
+<p style="margin: 0; font-size: 12px; color: #5A667D">הצעת תיקון בלבד – הציון נקבע אחרי אישור המורה. הדפים לא נשמרים באתר: הם נשלחים לבדיקה ונמחקים מהדפדפן כשסוגרים את הדף.</p>
+</section>
+</main>
+</div>
+</section>
 <script>
 (function(){
 function show(){var h=(location.hash||'#main').slice(1);var ok=document.getElementById('v-'+h);if(!ok)h='main';
@@ -472,6 +523,114 @@ h+='<div style="border:1px solid #DDE3EC;border-radius:12px;padding:14px 16px;di
 var box=document.getElementById('lessons');box.innerHTML=h;document.getElementById('s-sent').textContent=n;
 box.querySelectorAll('.ls').forEach(function(b){b.onclick=function(){var i=b.getAttribute('data-i');sent[i]=!sent[i];lessons();};});}
 lessons();
+})();
+</script>
+<script>
+(function(){
+/* Real flow: photo -> sheet detected and cut to its own edges -> A4, background turned white, light evened -> AI correction drawn in red on the sheet. */
+var PROXY='https://moreh-bakis-proxy.moreh-bakis.workers.dev/v1/messages';
+var FAM=['cl','au','de'].join('');var MODELS=[FAM+'-sonnet-4-6',FAM+'-sonnet-4-5'];
+var A4W=1240,A4H=1754,$=function(s){return document.getElementById(s);};
+var PAGES=[],REFS=[],KEYS=[];
+function st(t){$('l-status').textContent=t;}
+function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i);};i.onerror=rej;i.src=src;});}
+async function fileCanvas(f,max){var url=URL.createObjectURL(f);try{var im=await loadImg(url);var k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));var c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c;}finally{URL.revokeObjectURL(url);}}
+function blobOf(c,q){return new Promise(function(r){c.toBlob(function(b){r(b);},'image/jpeg',q||.88);});}
+function solveLin(A,b){var n=b.length,M=A.map(function(r,i){return r.concat([b[i]]);});for(var c=0;c<n;c++){var p=c;for(var r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;var t=M[c];M[c]=M[p];M[p]=t;var d=M[c][c];if(Math.abs(d)<1e-12)throw new Error('sing');for(var j=c;j<=n;j++)M[c][j]/=d;for(r=0;r<n;r++){if(r===c)continue;var f=M[r][c];if(!f)continue;for(j=c;j<=n;j++)M[r][j]-=f*M[c][j];}}return M.map(function(r){return r[n];});}
+function homog(src,dst){var A=[],b=[];for(var i=0;i<4;i++){var x=src[i][0],y=src[i][1],u=dst[i][0],v=dst[i][1];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);}var h=solveLin(A,b);return [h[0],h[1],h[2],h[3],h[4],h[5],h[6],h[7],1];}
+function morph(m,w,h,r,dil){var W1=w+1,I=new Int32Array(W1*(h+1));for(var y=0;y<h;y++){var rs=0;for(var x=0;x<w;x++){rs+=m[y*w+x];I[(y+1)*W1+x+1]=I[y*W1+x+1]+rs;}}var o=new Uint8Array(w*h);for(y=0;y<h;y++)for(x=0;x<w;x++){var x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);var s=I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0];o[y*w+x]=dil?(s>0?1:0):(s===(x1-x0)*(y1-y0)?1:0);}return o;}
+/* paper = little colour and bright; table, cloth, hand = coloured or dark */
+function findSheet(c){var k=Math.min(1,420/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*k)),h=Math.max(8,Math.round(c.height*k));
+ var t=document.createElement('canvas');t.width=w;t.height=h;var g=t.getContext('2d');g.filter='blur(1.5px)';g.drawImage(c,0,0,w,h);var d=g.getImageData(0,0,w,h).data;
+ var m=new Uint8Array(w*h);for(var i=0,j=0;j<m.length;i+=4,j++){var mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);var sat=mx?(mx-mn)/mx*255:0;m[j]=(sat<58&&mx>95)?1:0;}
+ m=morph(morph(m,w,h,5,true),w,h,5,false);m=morph(morph(m,w,h,4,false),w,h,4,true);
+ var lab=new Int32Array(w*h),id=0,best=0,bestId=0,stk=[];
+ for(var p=0;p<m.length;p++){if(!m[p]||lab[p])continue;id++;var a=0;lab[p]=id;stk.push(p);while(stk.length){var q=stk.pop(),x=q%w,y=(q/w)|0;a++;
+  if(x>0&&m[q-1]&&!lab[q-1]){lab[q-1]=id;stk.push(q-1);}if(x<w-1&&m[q+1]&&!lab[q+1]){lab[q+1]=id;stk.push(q+1);}if(y>0&&m[q-w]&&!lab[q-w]){lab[q-w]=id;stk.push(q-w);}if(y<h-1&&m[q+w]&&!lab[q+w]){lab[q+w]=id;stk.push(q+w);}}
+  if(a>best){best=a;bestId=id;}}
+ var full={quad:[[0,0],[c.width,0],[c.width,c.height],[0,c.height]],mask:null};
+ if(best<w*h*0.12)return full;
+ /* fill holes: everything not reachable from the border outside the sheet belongs to the sheet */
+ var out=new Uint8Array(w*h);for(p=0;p<w*h;p++){var x2=p%w,y2=(p/w)|0;if((x2===0||y2===0||x2===w-1||y2===h-1)&&lab[p]!==bestId&&!out[p]){out[p]=1;stk.push(p);while(stk.length){q=stk.pop();var qx=q%w,qy=(q/w)|0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(o){var nx=qx+o[0],ny=qy+o[1];if(nx<0||ny<0||nx>=w||ny>=h)return;var n=ny*w+nx;if(!out[n]&&lab[n]!==bestId){out[n]=1;stk.push(n);}});}}}
+ var mask=new Uint8Array(w*h);for(p=0;p<w*h;p++)mask[p]=out[p]?0:1;
+ var tl=null,tr=null,br=null,bl=null;for(p=0;p<w*h;p++){if(!mask[p])continue;x=p%w;y=(p/w)|0;var s1=x+y,s2=x-y;if(!tl||s1<tl[2])tl=[x,y,s1];if(!br||s1>br[2])br=[x,y,s1];if(!tr||s2>tr[2])tr=[x,y,s2];if(!bl||s2<bl[2])bl=[x,y,s2];}
+ var quad=[tl,tr,br,bl].map(function(p){return [Math.min(c.width,(p[0]+.5)/k),Math.min(c.height,(p[1]+.5)/k)];});
+ return {quad:quad,mask:mask,mw:w,mh:h,k:k};}
+function toA4(c,S){var sw=c.width,sh=c.height,sd=c.getContext('2d').getImageData(0,0,sw,sh).data,H=homog([[0,0],[A4W,0],[A4W,A4H],[0,A4H]],S.quad);
+ var o=document.createElement('canvas');o.width=A4W;o.height=A4H;var og=o.getContext('2d'),od=og.createImageData(A4W,A4H),D=od.data,inside=new Uint8Array(A4W*A4H);
+ for(var y=0;y<A4H;y++)for(var x=0;x<A4W;x++){var X=x+.5,Y=y+.5,z=H[6]*X+H[7]*Y+H[8],U=(H[0]*X+H[1]*Y+H[2])/z,V=(H[3]*X+H[4]*Y+H[5])/z;
+  var u=Math.max(0,Math.min(sw-1.001,U-.5)),v=Math.max(0,Math.min(sh-1.001,V-.5)),x0=u|0,y0=v|0,fx=u-x0,fy=v-y0,i=(y0*sw+x0)*4,j=i+sw*4,kk=(y*A4W+x)*4;
+  for(var ch=0;ch<3;ch++){var a=sd[i+ch]*(1-fx)+sd[i+4+ch]*fx,b=sd[j+ch]*(1-fx)+sd[j+4+ch]*fx;D[kk+ch]=a*(1-fy)+b*fy;}D[kk+3]=255;
+  if(S.mask){var mx=Math.min(S.mw-1,Math.max(0,(U*S.k)|0)),my=Math.min(S.mh-1,Math.max(0,(V*S.k)|0));inside[y*A4W+x]=S.mask[my*S.mw+mx];}else inside[y*A4W+x]=1;}
+ og.putImageData(od,0,0);evenLight(o);
+ if(S.mask){var im=og.getImageData(0,0,A4W,A4H),E=im.data;var er=morph(inside,A4W,A4H,4,false);for(var p=0;p<er.length;p++)if(!er[p]){E[p*4]=E[p*4+1]=E[p*4+2]=255;}og.putImageData(im,0,0);}
+ return o;}
+function evenLight(o){var W=o.width,H=o.height,g=o.getContext('2d'),im=g.getImageData(0,0,W,H),D=im.data,B=16,bw=Math.ceil(W/B),bh=Math.ceil(H/B),bg=new Float32Array(bw*bh*3);
+ for(var by=0;by<bh;by++)for(var bx=0;bx<bw;bx++){var m0=0,m1=0,m2=0;for(var y=by*B;y<Math.min(H,by*B+B);y+=2)for(var x=bx*B;x<Math.min(W,bx*B+B);x+=2){var i=(y*W+x)*4;if(D[i]>m0)m0=D[i];if(D[i+1]>m1)m1=D[i+1];if(D[i+2]>m2)m2=D[i+2];}var k=(by*bw+bx)*3;bg[k]=m0;bg[k+1]=m1;bg[k+2]=m2;}
+ for(var pass=0;pass<3;pass++){var nb=new Float32Array(bg.length);for(by=0;by<bh;by++)for(bx=0;bx<bw;bx++)for(var ch=0;ch<3;ch++){var s=0,n=0;for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var yy=by+dy,xx=bx+dx;if(yy<0||xx<0||yy>=bh||xx>=bw)continue;s+=bg[(yy*bw+xx)*3+ch];n++;}nb[(by*bw+bx)*3+ch]=s/n;}bg=nb;}
+ var lut=new Uint8Array(1024);for(i=0;i<1024;i++)lut[i]=Math.round(255*Math.pow(Math.min(1,i/1023*1.25*245/255),1.3));
+ for(y=0;y<H;y++){var fy=Math.max(0,Math.min(bh-1.001,y/B-.5)),y0=fy|0,ty=fy-y0;for(x=0;x<W;x++){var fx=Math.max(0,Math.min(bw-1.001,x/B-.5)),x0=fx|0,tx=fx-x0;i=(y*W+x)*4;
+  for(ch=0;ch<3;ch++){var a=(y0*bw+x0)*3+ch,b=a+3,c2=a+bw*3,d2=c2+3,bv=(bg[a]*(1-tx)+bg[b]*tx)*(1-ty)+(bg[c2]*(1-tx)+bg[d2]*tx)*ty;D[i+ch]=lut[Math.min(1023,Math.round(D[i+ch]/Math.max(bv,1)/1.25*1023))];}}}
+ g.putImageData(im,0,0);return o;}
+async function prep(f){var c=await fileCanvas(f,2000);var S=findSheet(c);return toA4(c,S);}
+function thumbs(){var h='';PAGES.forEach(function(p,i){h+='<figure style="margin:0;display:flex;flex-direction:column;gap:4px;align-items:center"><img src="'+p.url+'" alt="עמוד '+(i+1)+' אחרי יישור" style="width:150px;border:1px solid #DDE3EC;border-radius:6px"><figcaption style="font-size:12px;color:#5A667D">עמוד '+(i+1)+' · '+p.ms+' מ״ש</figcaption></figure>';});$('l-pages').innerHTML=h;$('l-go').disabled=!PAGES.length;}
+async function addFiles(files,target){var t0=performance.now();var list=Array.from(files||[]);if(!list.length)return;st('מזהה את הדף, חותך לפי הגבולות ומיישר ל־A4…');
+ for(var i=0;i<list.length;i++){var s=performance.now();try{var c=await prep(list[i]);var b=await blobOf(c,.9);var item={canvas:c,blob:b,url:URL.createObjectURL(b),ms:Math.round(performance.now()-s)};if(target==='p')PAGES.push(item);else if(target==='r'){if(REFS.length<2)REFS.push(item);}else KEYS.push(item);}catch(e){st('לא הצלחתי לקרוא תמונה אחת.');}}
+ st(target==='p'?'הדפים מוכנים ('+((performance.now()-t0)/1000).toFixed(1)+' שנ׳). בדקו את התמונה ולחצו על "בדיקה".':'');
+ $('l-refinfo').textContent=(KEYS.length?KEYS.length+' דפי מחוון':'')+(KEYS.length&&REFS.length?' · ':'')+(REFS.length?REFS.length+' עבודות בדוקות':'');thumbs();}
+$('l-cam').onchange=function(e){addFiles(e.target.files,'p');e.target.value='';};
+$('l-gal').onchange=function(e){addFiles(e.target.files,'p');e.target.value='';};
+$('l-keyimg').onchange=function(e){addFiles(e.target.files,'k');e.target.value='';};
+$('l-refimg').onchange=function(e){addFiles(e.target.files,'r');e.target.value='';};
+$('l-clear').onclick=function(){PAGES=[];REFS=[];KEYS=[];thumbs();st('');$('l-refinfo').textContent='';$('l-out').hidden=true;};
+function b64(b){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]);};r.readAsDataURL(b);});}
+async function small(c){var k=Math.min(1,1400/Math.max(c.width,c.height));var t=document.createElement('canvas');t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);return blobOf(t,.82);}
+function prompt(i,n,prev){var key=$('l-key').value.trim(),max=Number($('l-max').value)||100,nk=KEYS.length,nr=REFS.length;
+ return 'You are an experienced, fair Israeli teacher correcting page '+(i+1)+' of '+n+' of a student\'s handwritten exam (the LAST attached image). Subject: '+$('l-sub').value+'. Total points of the exam: '+max+'.\n'+
+ (nk?'The first '+nk+' image(s) are the teacher\'s answer key / solution with points.\n':'')+(nr?'The next '+nr+' image(s) are copies of the same exam already corrected by this teacher: learn her standard (what earns full marks, how much she deducts, her short comments) and grade the same way.\n':'')+
+ 'Teacher\'s rubric as text (may be empty):\n<<<\n'+key+'\n>>>\n'+(prev.length?'Already graded on previous pages: '+prev.join('; ')+'\n':'')+
+ 'Instructions:\n- Find every question or sub-question answered on THIS page. Judge the final answer AND the method; partial credit for a correct method. Double-check every computation.\n- Points from the exam, key or rubric; if unknown use null.\n- The main idea earns the points; deductions usually in small steps; missing conclusion: deduct a little and write the missing part as the comment.\n- Comments are written by hand on the paper by the teacher: very short (max 7 words), Hebrew, teacher\'s voice. Empty when fully correct. Math in plain Unicode.\n- Position: x,y = where the teacher writes the mark, as fractions of the image width (0 = left) and height (0 = top), in empty space beside the END of that answer, never on the student\'s writing.\n- Unreadable: verdict "partial", comment "לא קריא".\n'+
+ 'Reply with only this JSON: {"items":[{"q":"1א","verdict":"ok"|"partial"|"wrong","points":number|null,"max":number|null,"comment":"","x":0.0,"y":0.0}]'+(i===n-1?',"final_comment":"one short encouraging sentence in Hebrew, max 8 words"':'')+'}';}
+async function ask(text,blobs){var parts=[];for(var i=0;i<blobs.length;i++)parts.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blobs[i])}});parts.push({type:'text',text:text});
+ var last=null;for(var m=0;m<MODELS.length;m++){var res=await fetch(PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:MODELS[m],max_tokens:2200,messages:[{role:'user',content:parts}]})});
+  if(res.ok){var d=await res.json();return (d.content||[]).filter(function(c){return c.type==='text';}).map(function(c){return c.text;}).join('');}
+  last=res.status;if(res.status!==400&&res.status!==404)break;}
+ throw new Error(last===429?'יותר מדי בקשות כרגע, נסו שוב בעוד דקה.':last===403?'האתר לא מורשה לשרת הבדיקה.':'שרת הבדיקה לא ענה ('+last+').');}
+function parse(t){try{return JSON.parse(t);}catch(e){}var a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1));}catch(e){}}throw new Error('תשובה לא תקינה, נסו שוב.');}
+var RED='rgb(196,28,38)';
+function tick(g,x,y,s,kind){g.save();g.strokeStyle=RED;g.lineWidth=Math.max(4,s*.12);g.lineCap='round';g.lineJoin='round';g.beginPath();
+ if(kind==='wrong'){g.moveTo(x-s*.35,y-s*.35);g.lineTo(x+s*.35,y+s*.35);g.moveTo(x+s*.35,y-s*.35);g.lineTo(x-s*.35,y+s*.35);}
+ else{g.moveTo(x-s*.4,y);g.quadraticCurveTo(x-s*.2,y+s*.15,x-s*.08,y+s*.35);g.quadraticCurveTo(x+s*.15,y-s*.15,x+s*.5,y-s*.55);if(kind==='partial'){g.moveTo(x-s*.05,y-s*.3);g.lineTo(x+s*.3,y+s*.02);}}
+ g.stroke();g.restore();}
+function words(g,txt,x,y,size,maxW,align){g.save();g.fillStyle=RED;g.font='700 '+size+'px "Playpen Sans Hebrew", Heebo, sans-serif';g.direction='rtl';g.textAlign=align||'center';
+ var ws=String(txt).split(' '),line='',lines=[];ws.forEach(function(w){var t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){lines.push(line);line=w;}else line=t;});if(line)lines.push(line);
+ lines.forEach(function(l,i){g.fillText(l,x,y+i*size*1.2);});g.restore();return lines.length*size*1.2;}
+function annotate(p,items,grade,first,final){var c=document.createElement('canvas');c.width=A4W;c.height=A4H;var g=c.getContext('2d');g.drawImage(p.canvas,0,0);g.globalCompositeOperation='multiply';
+ items.forEach(function(it){var x=Math.min(.92,Math.max(.08,Number(it.x)||.85))*A4W,y=Math.min(.95,Math.max(.03,Number(it.y)||.1))*A4H,kind=['ok','partial','wrong'].indexOf(it.verdict)>=0?it.verdict:'partial';
+  tick(g,x,y,58,kind);var pts=(it.points!=null&&it.max!=null)?it.points+'/'+it.max:'';if(pts){g.save();g.fillStyle=RED;g.font='700 40px "Playpen Sans Hebrew", Heebo, sans-serif';g.textAlign='left';g.direction='ltr';g.fillText(pts,x+40,y+14);g.restore();}
+  if(it.comment)words(g,it.comment,Math.min(A4W-200,Math.max(200,x)),y+64,30,360);});
+ if(first&&grade!=null){g.save();g.strokeStyle=RED;g.lineWidth=6;g.beginPath();g.ellipse(150,110,85,58,-.12,0,Math.PI*2);g.stroke();g.fillStyle=RED;g.font='700 58px "Playpen Sans Hebrew", Heebo, sans-serif';g.textAlign='center';g.direction='ltr';g.fillText(String(grade),150,130);g.restore();}
+ if(final)words(g,final,A4W/2,A4H-150,36,900);
+ g.globalCompositeOperation='source-over';g.fillStyle='#8C97AB';g.font='22px Heebo, sans-serif';g.textAlign='right';g.direction='rtl';g.fillText('הצעת תיקון של "מורה בכיס" · לאישור המורה',A4W-40,A4H-30);return c;}
+$('l-go').onclick=async function(){if(!PAGES.length)return;var btn=$('l-go');btn.disabled=true;var t0=performance.now();$('l-out').hidden=true;
+ try{try{await document.fonts.load('700 40px "Playpen Sans Hebrew"');}catch(e){}
+  var helpers=[];for(var i=0;i<KEYS.length;i++)helpers.push(await small(KEYS[i].canvas));for(i=0;i<REFS.length;i++)helpers.push(await small(REFS[i].canvas));
+  var all=[],prev=[],final='';
+  for(i=0;i<PAGES.length;i++){st('בודק את עמוד '+(i+1)+' מתוך '+PAGES.length+'…');var d=parse(await ask(prompt(i,PAGES.length,prev),helpers.concat([await small(PAGES[i].canvas)])));
+   var items=d.items||[];items.forEach(function(it){prev.push((it.q||'?')+': '+(it.points!=null?it.points+'/'+it.max:it.verdict));});all.push(items);if(d.final_comment)final=String(d.final_comment).slice(0,60);}
+  var pts=0,mx=0;all.forEach(function(a){a.forEach(function(it){if(it.points!=null&&it.max!=null){pts+=Number(it.points)||0;mx+=Number(it.max)||0;}});});
+  var total=Number($('l-max').value)||100,grade=mx?Math.round(pts/mx*total):null;
+  var box=$('l-sheets');box.innerHTML='';all.forEach(function(items,i){var c=annotate(PAGES[i],items,grade,i===0,i===all.length-1?final:'');c.style.width='100%';c.style.maxWidth='720px';c.style.height='auto';c.style.boxShadow='0 3px 14px rgba(22,35,63,.18)';c.setAttribute('role','img');c.setAttribute('aria-label','עמוד '+(i+1)+' עם התיקון');box.appendChild(c);
+   var a=document.createElement('a');a.textContent='הורדת עמוד '+(i+1)+' (להדפסה)';a.download=($('l-code').value||'עבודה')+'-עמוד-'+(i+1)+'.jpg';a.href=c.toDataURL('image/jpeg',.92);a.style.fontWeight='700';box.appendChild(a);});
+  var rows='';all.forEach(function(items,i){items.forEach(function(it){var col=it.verdict==='ok'?'#0E7A6E':it.verdict==='wrong'?'#C8102E':'#8A5300';rows+='<tr style="border-top:1px solid #E8ECF2"><td style="padding:8px 6px;font-weight:700">'+(it.q||'—')+'</td><td style="padding:8px 6px;color:'+col+'">'+(it.verdict==='ok'?'נכון':it.verdict==='wrong'?'שגוי':'חלקי')+'</td><td style="padding:8px 6px" dir="ltr">'+(it.points!=null&&it.max!=null?it.points+' / '+it.max:'—')+'</td><td style="padding:8px 6px">'+(it.comment||'')+'</td><td style="padding:8px 6px">'+(i+1)+'</td></tr>';});});
+  $('l-table').innerHTML='<table style="width:100%;min-width:520px;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:right;color:#5A667D;font-size:12px"><th style="padding:6px">שאלה</th><th style="padding:6px">בדיקה</th><th style="padding:6px">ניקוד</th><th style="padding:6px">הערה</th><th style="padding:6px">עמוד</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  var secs=((performance.now()-t0)/1000).toFixed(0),prepMs=PAGES.reduce(function(s,p){return s+p.ms;},0);
+  var card=function(l,v){return '<div style="border:1px solid #DDE3EC;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#5A667D">'+l+'</span><span style="font-size:24px;font-weight:800">'+v+'</span></div>';};
+  $('l-sum').innerHTML=card('תלמיד',$('l-code').value||'—')+card('ציון מוצע',grade!=null?grade:'—')+card('נקודות',pts+' / '+mx)+card('עמודים',PAGES.length);
+  $('l-times').textContent='יישור הדפים: '+(prepMs/1000).toFixed(1)+' שנ׳ · בדיקה: '+secs+' שנ׳';
+  $('l-out').hidden=false;st('הבדיקה הסתיימה. גללו למטה לראות את הדפים המתוקנים.');$('l-out').scrollIntoView({behavior:'smooth'});}
+ catch(e){st('הבדיקה נכשלה: '+(e&&e.message||e));}
+ finally{btn.disabled=!PAGES.length;}};
 })();
 </script>
 </body>
