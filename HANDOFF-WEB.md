@@ -58,6 +58,10 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 07/12 : mode classe (copies rattachées aux élèves)
+- `maquette-pro/#live` : champ « כיתה », liste d'élèves facultative (localStorage, clé `mb-roster-<classe>`), réponse IA étendue `student{name,class,new_copy}`, regroupement des pages (`regroup`), rapprochement des noms (`matchName`, distance d'édition + ordre prénom/nom), onglet classe (`renderClass`), dossier élève (`renderStudent`), export `grades-class.csv` (BOM UTF-8).
+- Corrigé au passage : `prompt()` de la page masquait `window.prompt` dans le repli « copier le lien ».
+
 ## Fait le 07/12 : recadrage automatique des copies (v3)
 - `maquette-pro/#live` : `findSheet` remplacée par la méthode v3 (plusieurs candidats + notation apprise). Badge par page : « נחתך ויושר אוטומטית » ou, si confiance < 0,5, « כדאי להציץ בפינות ». Bouton « פינות » en secours.
 - Outils, chiffres et marche à suivre : `scripts/mise-en-page/README.md`. Photos de travail hors dépôt (`bench/`, ignoré).
