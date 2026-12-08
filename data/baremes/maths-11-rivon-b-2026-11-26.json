@@ -1,0 +1,27 @@
+{
+  "matiere": "mathématiques",
+  "classe": "יא׳4",
+  "examen": "מבחן במתמטיקה רבעון ב׳ – 26/11/2026 (4 parties)",
+  "total": 100,
+  "source": "corrigé de la prof au crayon (3 pages), reçu le 07/12/2026 et le 08/12/2026",
+  "questions": [
+    {"q": "1א", "max": 5, "attendu": "f = graphe I, f' = graphe II (quand I monte, II est positif)"},
+    {"q": "1ב", "max": 5, "attendu": "pente de la tangente en A = 0"},
+    {"q": "1ג1", "max": 5, "attendu": "esquisse de f'' : 0 en x=0, négative jusqu'à x=2, positive entre 2 et 3, négative après 3"},
+    {"q": "1ג2", "max": 5, "attendu": "points d'inflexion x = 2 et x = 3"},
+    {"q": "2א1", "max": 10, "attendu": "a1(1+q³)=27 [3], a1·q(1+q³)=54 [3], q = 2 [4]"},
+    {"q": "2א2", "max": 4, "attendu": "a1 = 3"},
+    {"q": "2ב1", "max": 6, "attendu": "b1 = 15, b2 = 30, b3 = 60"},
+    {"q": "2ב2", "max": 10, "attendu": "b(n+1)/bn = (an·2 + an·2³)/(an + an·2²) = 2 : suite géométrique de raison 2"},
+    {"q": "3א", "max": 6, "attendu": "BC = √2·a"},
+    {"q": "3ב", "max": 6, "attendu": "tan∢FED = 1/3, ∢FED ≈ 18,43°"},
+    {"q": "3ג", "max": 8, "attendu": "cos18,43° = 6,7/(√2·a), a ≈ 5"},
+    {"q": "4א", "max": 8, "attendu": "x = 18/(4+a) [4], y = 2√(18/(4+a)) [4]"},
+    {"q": "4ב", "max": 8, "attendu": "f'(x) = 1/√x, 1/√x = √3/3 donc x = 3, puis a = 2"},
+    {"q": "4ג", "max": 4, "attendu": "3 < t < 9"},
+    {"q": "4ד", "max": 10, "attendu": "S = t·√(18−2t), S' = 0 donne t = 6 (maximum)"}
+  ],
+  "copies": [
+    {"code": "יא׳4-01", "pages": 6, "note_reference": 69, "detail": "Q1 20/20 ; Q2 30/30 (preuve 2ב2 finie en haut de la page au dessin) ; Q3 8/20 (3א 6, 3ב 2, 3ג 0) ; Q4 11/30 (4א 6, 4ב 5, 4ג 0, 4ד 0)"}
+  ]
+}

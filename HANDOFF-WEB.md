@@ -58,6 +58,13 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 08/12 (soir) : correction par copie entière
+- `readKey()`/`keyPrompt()` : lecture du corrigé (KEYS) en critères notés → `KEYTXT`, affiché dans `#l-keyread` (modifiable), réutilisé pour toute la classe (`KEYSIG`).
+- `copyPrompt()` + boucle par groupe d'élève : une demande avec toutes les pages (`packImages` garde la demande < 3,3 Mo, limite serveur 4 Mo), étiquettes avant chaque image (`ask(..., {labels, think})`), deux exécutions en parallèle fusionnées par `mergeRuns`, troisième si `disagree`.
+- `parse()` robuste (bloc ```json, objets complets commençant par {", guillemets hébreux réparés). Le modèle refuse le pré-remplissage de réponse : `prefill` désactivé par défaut.
+- Dossier élève : points modifiables (`data-ipts`), note et copie recalculées, `saveSoon()`.
+- Cas de test de référence : יא׳4-01 (barème `data/baremes/maths-11-rivon-b-2026-11-26.json`, note de référence 69).
+
 ## Fait le 08/12 : dossiers du prof + classement avant correction
 - Vue `#prof` (accueil par défaut) : `renderProf` (routes `#prof`, `#prof/c=<classe>`, `#prof/s=<classe>/<élève>`, `#prof/r=<copie>`, `#prof/print=<classe>`). Stockage IndexedDB `mb-prof` (stores `classes`, `records` avec index `classId` et `batch`), images en blobs JPEG ; rien sur serveur.
 - `#live` : `classify()` (lecture nom + page par lots de 4 feuilles), `sortGroups()`/`renderSort()` (tableau de contrôle), `FIX` = groupes validés utilisés par la correction ; `saveBatch()`/`saveSoon()` rangent chaque correction dans les dossiers (réécrit le lot à chaque changement de nom ou de page). `CTX` = classe choisie depuis son dossier.
