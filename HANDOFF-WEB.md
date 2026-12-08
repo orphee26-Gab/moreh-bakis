@@ -58,6 +58,15 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 08/12 (nuit) : le prof garde la main + espace de רבקה גירשון
+
+- Tableau de classement : glisser-déposer des pages (pointeur, tactile) + flèches ; renumérotation automatique.
+- Zone « תיקון המורה » sous chaque page : points, remarques, note libre → feuille redessinée en rouge manuscrit, note recalculée, badge « הדף עודכן לפי המורה ». Historique : `pd.ai` en mémoire, `pagesAI`/`aiItems`/`teacherNotes`/`teacherEdited` dans l'enregistrement.
+- Écran « אישור הכיתה » avant tout rangement : `saveSoon` ne fait rien tant que `RES.confirmed` est faux ; bouton « הכול נכון – שמירה בתיקיות התלמידים ».
+- Espace personnel : `localStorage 'mb-teacher'`, route `#prof/setup` ou `#prof/setup=<base64url JSON>` ; carte du prof sur l'accueil ; classes avec champs `school`, `city`, `subject`, `teacher`.
+- Test bout à bout simulé : tout passe, aucune erreur (glisser, flèches, confirmation, 0 enregistrement avant / 3 après, 35 → 45 après correction du prof, historique visible dans le dossier).
+- Reste : liste officielle des écoles (data.gov.il « school ») via le Chrome de Gabriel ; vraie connexion privée avec le serveur.
+
 ## Fait le 08/12 (soir) : correction par copie entière
 - `readKey()`/`keyPrompt()` : lecture du corrigé (KEYS) en critères notés → `KEYTXT`, affiché dans `#l-keyread` (modifiable), réutilisé pour toute la classe (`KEYSIG`).
 - `copyPrompt()` + boucle par groupe d'élève : une demande avec toutes les pages (`packImages` garde la demande < 3,3 Mo, limite serveur 4 Mo), étiquettes avant chaque image (`ask(..., {labels, think})`), deux exécutions en parallèle fusionnées par `mergeRuns`, troisième si `disagree`.
