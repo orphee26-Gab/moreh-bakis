@@ -58,6 +58,12 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 08/12 : dossiers du prof + classement avant correction
+- Vue `#prof` (accueil par défaut) : `renderProf` (routes `#prof`, `#prof/c=<classe>`, `#prof/s=<classe>/<élève>`, `#prof/r=<copie>`, `#prof/print=<classe>`). Stockage IndexedDB `mb-prof` (stores `classes`, `records` avec index `classId` et `batch`), images en blobs JPEG ; rien sur serveur.
+- `#live` : `classify()` (lecture nom + page par lots de 4 feuilles), `sortGroups()`/`renderSort()` (tableau de contrôle), `FIX` = groupes validés utilisés par la correction ; `saveBatch()`/`saveSoon()` rangent chaque correction dans les dossiers (réécrit le lot à chaque changement de nom ou de page). `CTX` = classe choisie depuis son dossier.
+- `helpPrompt(k)` accepte un barème (utilisé depuis le dossier d'une copie).
+- Tests : scénario classe 5 feuilles / 3 élèves mélangés, correction prof d'un nom, rechargement (appréciation et דף חזרה conservés), CSV, impression (PDF A4 vérifié).
+
 ## Fait le 07/12 : rouge hors de l'écriture, barème obligatoire
 - `annotate` réécrite : `inkMap` (encre à 1/4 de résolution, image intégrale), `placeBox` (recherche en ellipse aplatie autour de la position donnée par l'IA, sans encre ni autre marque), `layWords`/`drawLines`. Mention de bas de page placée seulement dans un espace libre.
 - `hasKey()` bloque la correction sans barème ; barème mémorisé en localStorage (`mb-key-<matière>-<classe>`).
