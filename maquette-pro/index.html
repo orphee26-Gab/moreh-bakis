@@ -483,6 +483,7 @@ a{color:#1F4E9E}a:hover{color:#163A78}
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5A667D; margin-top: 8px">שם פרטי ושם משפחה, תלמיד אחד בכל שורה (אפשר להדביק ממשוב)<textarea id="l-roster" rows="5" placeholder="דוד כהן&#10;נועה לוי&#10;..." style="border: 1px solid #C9D3E3; border-radius: 8px; padding: 8px 10px; font: 15px Heebo, sans-serif"></textarea></label>
 <p id="l-rosterinfo" style="margin: 6px 0 0; font-size: 12px; color: #5A667D">הרשימה נשמרת רק במכשיר הזה, לא באתר ולא בשרת.</p></details>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5A667D">פתרון / מחוון בטקסט (שאלות, תשובות, ניקוד)<textarea id="l-key" rows="3" placeholder="למשל: 1א CD=b·sinα (7) · DB=b·sinα·tanα (7) · 1ב b=10 (6) ..." style="border: 1px solid #C9D3E3; border-radius: 8px; padding: 8px 10px; font: 15px Heebo, sans-serif"></textarea></label>
+<div id="l-keyread" hidden style="background: #F6F8FB; border: 1px solid #DDE3EC; border-radius: 10px; padding: 10px 12px"></div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
 <label style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9D3E3; background: #FFFFFF; color: #16233F; font-weight: 500; cursor: pointer">צילום המחוון / פתרון המורה<input id="l-keyimg" type="file" accept="image/*" multiple hidden></label>
 <label style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9D3E3; background: #FFFFFF; color: #16233F; font-weight: 500; cursor: pointer">עבודה שהמורה כבר בדקה (עד 2)<input id="l-refimg" type="file" accept="image/*" multiple hidden></label>
@@ -771,7 +772,7 @@ function prompt(i,n,prev){/* i,n = page in the batch */var key=$('l-key').value.
  'Reply with only this JSON: {"student":{"name":"","class":"","new_copy":true},"items":[{"q":"1א","verdict":"ok"|"partial"|"wrong","points":number|null,"max":number|null,"comment":"","x":0.0,"y":0.0}],"final_comment":"one short encouraging sentence in Hebrew, max 8 words"}';}
 async function ask(text,blobs,opt){opt=opt||{};var parts=[];for(var i=0;i<blobs.length;i++){if(opt.labels&&opt.labels[i])parts.push({type:'text',text:opt.labels[i]});parts.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blobs[i])}});}parts.push({type:'text',text:text});
  var last=null,pre=opt.prefill===true;for(var m=0;m<MODELS.length;m++){for(var att=0;att<2;att++){var msgs=[{role:'user',content:parts}];if(pre)msgs.push({role:'assistant',content:'{'});
-  var res;try{res=await fetch(PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:MODELS[m],max_tokens:2200,temperature:0,system:'You are a meticulous Israeli school teacher. You reply with the requested JSON only: no reasoning, no text before or after it.',messages:msgs})});}catch(e){last='réseau';continue;}
+  var res;try{res=await fetch(PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:MODELS[m],max_tokens:opt.think?2400:2200,temperature:0,system:opt.think?'You are a meticulous Israeli school teacher. Follow the output format exactly.':'You are a meticulous Israeli school teacher. You reply with the requested JSON only: no reasoning, no text before or after it.',messages:msgs})});}catch(e){last='réseau';continue;}
   if(res.ok){var d=await res.json(),txt=(d.content||[]).filter(function(c){return c.type==='text';}).map(function(c){return c.text;}).join('');return pre?'{'+txt:txt;}
   last=res.status;if(res.status===400&&pre){pre=false;att--;continue;}if(res.status===429||res.status>=500){await new Promise(function(r){setTimeout(r,2500);});continue;}break;}
   if(last!==400&&last!==404)break;}
@@ -881,15 +882,15 @@ $('l-go').onclick=async function(){if(!PAGES.length)return;
  if(!hasKey()){st('חסר המחוון של המורה: כתבו את המחוון והניקוד בשלב 1, או צלמו את הפתרון, או צרפו עבודה שכבר בדקתם – בלי זה הבדיקה לא תהיה מדויקת.');var k=$('l-key');k.style.borderColor='#C8102E';k.style.borderWidth='2px';k.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){k.focus();},400);return;}
  $('l-key').style.borderColor='';$('l-key').style.borderWidth='';var btn=$('l-go');btn.disabled=true;btn.textContent='בודק… נא להמתין';busy(true,'מכין את הדפים לבדיקה',0.02);var t0=performance.now();$('l-out').hidden=true;
  try{try{await document.fonts.load('700 40px "Playpen Sans Hebrew"');}catch(e){}
-  if(!FIX){await classify();busy(false);renderSort();st('בדקו את סידור הדפים לפי תלמיד ואשרו כדי להתחיל את הבדיקה.');return;}
+  if(!FIX){await classify();try{await readKey();}catch(e){}busy(false);renderSort();st('בדקו את סידור הדפים לפי תלמיד ואשרו כדי להתחיל את הבדיקה.');return;}
   BATCH=null;$('l-saved').hidden=true;
-  var helpC=KEYS.map(function(k){return k.canvas;}).concat(REFS.map(function(r){return r.canvas;}));
+  await readKey();var useKeyImgs=!KEYTXT;var helpC=(useKeyImgs?KEYS.map(function(k){return k.canvas;}):[]).concat(REFS.map(function(r){return r.canvas;}));
   var groups=[];PAGES.forEach(function(p,i){if(!groups.length||FIX.start[i])groups.push({name:FIX.name[i],pages:[i]});else groups[groups.length-1].pages.push(i);});
   var pd=PAGES.map(function(){return {student:{},start:false,forced:null,items:[],final:''};}),failed=0,failNames=[];
   for(var gi=0;gi<groups.length;gi++){var g=groups[gi];st('');busy(true,'בודק את העבודה של '+(g.name||'תלמיד '+(gi+1))+' ('+g.pages.length+' עמודים) · תלמיד '+(gi+1)+' מתוך '+groups.length,gi/groups.length);
    pd[g.pages[0]].start=true;pd[g.pages[0]].forced=g.name;var d=null,err=null;
-   for(var tryN=0;tryN<2&&!d;tryN++){try{var imgs=await packImages(helpC.concat(g.pages.map(function(i){return PAGES[i].canvas;})));var labs=[];KEYS.forEach(function(_,k){labs.push('TEACHER ANSWER KEY – image '+(k+1)+' of '+KEYS.length+'. This is the teacher\'s solution, NOT the student\'s work: never give the student credit for anything written here.');});REFS.forEach(function(_,k){labs.push('A DIFFERENT student\'s copy already corrected by the teacher – example '+(k+1)+' of '+REFS.length+' (only to learn her standard).');});g.pages.forEach(function(_,k){labs.push('STUDENT PAGE '+(k+1)+' of '+g.pages.length+' – the copy you are grading.');});
-    d=parse(await ask(copyPrompt(g.pages.length,KEYS.length,REFS.length),imgs,{labels:labs}));if(!d||!Array.isArray(d.items))throw new Error('תשובה לא תקינה');}
+   for(var tryN=0;tryN<2&&!d;tryN++){try{var imgs=await packImages(helpC.concat(g.pages.map(function(i){return PAGES[i].canvas;})));var labs=[];(useKeyImgs?KEYS:[]).forEach(function(_,k){labs.push('TEACHER ANSWER KEY – image '+(k+1)+' of '+KEYS.length+'. This is the teacher\'s solution, NOT the student\'s work: never give the student credit for anything written here.');});REFS.forEach(function(_,k){labs.push('A DIFFERENT student\'s copy already corrected by the teacher – example '+(k+1)+' of '+REFS.length+' (only to learn her standard).');});g.pages.forEach(function(_,k){labs.push('STUDENT PAGE '+(k+1)+' of '+g.pages.length+' – the copy you are grading.');});
+    d=parse(await ask(copyPrompt(g.pages.length,useKeyImgs?KEYS.length:0,REFS.length),imgs,{labels:labs,think:true}));if(!d||!Array.isArray(d.items))throw new Error('תשובה לא תקינה');}
     catch(e){err=e;d=null;if(/מורשה/.test(e&&e.message||''))throw e;}}
    if(!d){failed+=g.pages.length;failNames.push(g.name||('תלמיד '+(gi+1)));continue;}
    d.items.filter(function(it){return it&&typeof it==='object';}).forEach(function(it){var pg=parseInt(it.page,10);if(isFinite(pg)&&pg>=1&&pg<=g.pages.length){pd[g.pages[pg-1]].items.push(it);}else{it.nodraw=true;pd[g.pages[0]].items.push(it);}});
@@ -922,24 +923,36 @@ $('l-mkhelp').onclick=async function(){if(!LAST)return;var b=this;b.disabled=tru
   $('h-view').onclick=function(e){e.preventDefault();location.hash='eleve='+link().split('#eleve=')[1];};}
  catch(e){box.innerHTML='<p style="margin:0;color:#C8102E">לא הצלחתי להכין את הדף: '+esc(e&&e.message||e)+'</p>';}
  finally{b.disabled=false;}};
+/* ===== Step 1 of every correction: read the teacher's key once (questions, points, expected answers), shown to the teacher ===== */
+var KEYTXT=null,KEYSIG='';
+function keySig(){return KEYS.map(function(k){return k.canvas.width+'x'+k.canvas.height+':'+(k.blob?k.blob.size:0);}).join('|')+'#'+$('l-key').value.trim()+'#'+$('l-max').value;}
+function keyPrompt(){var max=Number($('l-max').value)||100;return 'These images are a teacher\'s answer key for an exam in '+$('l-sub').value+' (her worked solution, usually with the points of each question written next to it; some images may be the printed exam questions). Teacher\'s rubric as text (may be empty): <<<'+$('l-key').value.trim()+'>>>. Total of the exam: '+max+' points.\nList EVERY question and sub-question in exam order with: q (e.g. "2א(1)" written as "2א1"), max points (from the key or rubric), and answer = the expected final result(s) and the key steps in a few words, math in plain Unicode (√, ², ·, °), no LaTeX, no { } and no double-quote character. The points must add up to '+max+'.\nReply with only this JSON: {"items":[{"q":"1א","max":5,"answer":""}]}';}
+function keyToText(K){return K.items.map(function(it){return it.q+' ('+it.max+'): '+it.answer;}).join('\n');}
+async function readKey(){var sig=keySig();if(KEYTXT&&KEYSIG===sig)return KEYTXT;if(!KEYS.length){KEYTXT=null;return null;}
+ busy(true,'קורא את המחוון של המורה: שאלות, ניקוד ותשובות',0.02);var imgs=await packImages(KEYS.map(function(k){return k.canvas;}));
+ var K=parse(await ask(keyPrompt(),imgs));if(!K||!Array.isArray(K.items)||!K.items.length)throw new Error('לא הצלחתי לקרוא את המחוון');
+ KEYTXT=keyToText(K);KEYSIG=sig;showKey();return KEYTXT;}
+function showKey(){var b=$('l-keyread');if(!b)return;if(!KEYTXT){b.hidden=true;return;}var sum=0;KEYTXT.split('\n').forEach(function(l){var m=l.match(/\((\d+(?:\.\d+)?)\)/);if(m)sum+=Number(m[1]);});
+ b.hidden=false;b.innerHTML='<b style="font-size:15px">המחוון כפי שהאפליקציה קראה אותו</b> <span style="font-size:13px;color:'+(sum===(Number($('l-max').value)||100)?'#0E7A6E':'#C8102E')+'">(סה״כ '+sum+' נקודות)</span><p style="margin:2px 0 6px;font-size:13px;color:#5A667D">בדקו ותקנו אם צריך – הבדיקה של כל העבודות נעשית לפי הרשימה הזו.</p><textarea id="l-keytxt" rows="'+Math.min(16,KEYTXT.split('\n').length+1)+'" dir="rtl" style="width:100%;box-sizing:border-box;border:1px solid #C9D3E3;border-radius:8px;padding:8px 10px;font:14px Heebo,sans-serif">'+esc(KEYTXT)+'</textarea>';
+ $('l-keytxt').oninput=function(){KEYTXT=this.value;};}
+
 /* ===== Whole-copy correction: all pages of ONE student in one request, like a teacher reading the full copy ===== */
 function copyPrompt(np,nk,nr){var key=$('l-key').value.trim(),max=Number($('l-max').value)||100;
- return 'You are an experienced, fair Israeli teacher correcting ONE student\'s complete handwritten exam. Subject: '+$('l-sub').value+'. Total points of the exam: '+max+'.\n'+
- (nk?'Images 1 to '+nk+' are the teacher\'s answer key: her solution with the points of every question (and possibly the exam questions).\n':'')+
- (nr?'The next '+nr+' image(s) are copies of the same exam already corrected by this teacher: learn her standard (what earns full marks, how much she deducts, her short comments) and grade the same way.\n':'')+
- 'The LAST '+np+' image(s) are the student\'s pages, in order: student page 1 to '+np+'.\n'+
- 'Teacher\'s rubric as text (may be empty):\n<<<\n'+key+'\n>>>\n'+
- 'Method (do it silently, do not write it):\n'+
- '1. First read the teacher\'s key and rubric: list every question and sub-question with its points. Your items must cover ALL of them, in the order of the exam.\n'+
- '2. Read the whole copy before grading. A page without a question number that starts with calculations continues the question of the previous page (e.g. "המשך"). A question may be split over several pages: grade it once, where its final answer is.\n'+
- '3. Never take into account drawings (e.g. a flower) or notes unrelated to the exercise (an apology, a message to the teacher): no points, no comment, no mark.\n'+
- '4. A sheet of the printed exam with the student\'s scribbles is part of the copy: grade what is answered there too.\n'+
- '0. ONLY what is written on the STUDENT PAGES counts. The teacher\'s key shows the correct answers: if the student did not write an answer himself, it is 0, even if the key contains it. Be as strict as the teacher: never round up.\n'+
- '5. For every item judge the final answer AND the steps: a correct final answer reached through a wrong step does not get full points; a correct method with a small slip gets partial points, as the teacher does. Double-check every computation yourself. If the question asks for several things (e.g. both coordinates x and y, or a value AND an explanation) and one is missing, give partial points. A boxed final answer that does not follow from the student\'s own previous line is not credited in full.\n'+
- '6. A question or sub-question with no answer anywhere in the copy: points 0, page null, comment "לא נמצאה תשובה". If the student wrote "המשך בעמוד הבא" and that page is missing, comment "חסר עמוד?".\n'+
- '7. Comments are written by hand on the paper in the teacher\'s voice: very short (max 7 words), Hebrew, empty when fully correct. Math in plain Unicode (x², √, ·), never LaTeX, never the characters { } or the double-quote character inside a comment (write ״ for Hebrew abbreviations).\n'+
- '8. Position of each mark: page = the student page number (1 to '+np+') where the answer ends; x,y = fractions of that page\'s width (0 = left) and height (0 = top), in empty space beside the END of the answer, never on the writing.\n'+
- 'Reply with ONLY this JSON, no text before or after: {"items":[{"q":"1א","verdict":"ok"|"partial"|"wrong","points":number,"max":number,"comment":"","page":1,"x":0.0,"y":0.0}],"final_comment":"one short encouraging sentence in Hebrew, max 8 words"}';}
+ return 'You are an experienced, fair Israeli teacher correcting ONE student\'s complete handwritten exam. Subject: '+$('l-sub').value+'. Total: '+max+' points.\n'+
+ (KEYTXT?'THE TEACHER\'S ANSWER KEY (question (points): expected answer and key steps):\n<<<\n'+KEYTXT+'\n>>>\n':(nk?'The images labelled TEACHER ANSWER KEY are the teacher\'s solution with points.\n':''))+
+ (key&&KEYTXT?'Teacher\'s rubric notes: '+key+'\n':(key?'Teacher\'s rubric as text:\n<<<\n'+key+'\n>>>\n':''))+
+ (nr?'Images labelled "already corrected by the teacher" are other students\' copies: learn how she grades (what earns full marks, how much she deducts).\n':'')+
+ 'The images labelled STUDENT PAGE 1 to '+np+' are the copy to grade.\n'+
+ 'Rules:\n'+
+ '- Your items must cover EVERY question of the key, in the same order, with the same max points.\n'+
+ '- Only what the student wrote on his own pages counts; never credit him for something that is only in the teacher\'s key.\n'+
+ '- Read the whole copy first. A page that starts with calculations and no question number continues the previous page\'s question. A question split over several pages is graded once, where its final answer is.\n'+
+ '- Ignore drawings (e.g. a flower) and notes unrelated to the exercise (an apology, a message): no points, no comment.\n'+
+ '- A printed exam sheet with the student\'s scribbles is part of the copy.\n'+
+ '- Full points when the result and the method are right, even if the method differs from the key or is written differently (e.g. 2a·√2/2 = √2·a). Partial points when the method is right but a result is wrong or a requested part is missing (e.g. x found but not y). A boxed final answer that does not follow from the student\'s own previous line gets partial points. 0 when there is no answer: comment "לא נמצאה תשובה", page null. "המשך בעמוד הבא" with no next page: comment "חסר עמוד?".\n'+
+ '- Comments: written by hand on the paper in the teacher\'s voice, Hebrew, max 7 words, empty when fully correct, plain Unicode math, no { } and no double-quote character (write ״ for Hebrew abbreviations).\n'+
+ '- page = the student page (1 to '+np+') where the answer ends; x,y = fractions of that page (0,0 = top-left) in empty space beside the end of the answer.\n'+
+ 'Output format: first a short check, ONE line per item in English: item, what the student wrote, expected, points. Then the JSON in a ```json block:\n{"items":[{"q":"1א","verdict":"ok"|"partial"|"wrong","points":number,"max":number,"comment":"","page":1,"x":0.0,"y":0.0}],"final_comment":"one short encouraging sentence in Hebrew, max 8 words"}';}
 async function enc64(c,maxSide,q){var k=Math.min(1,maxSide/Math.max(c.width,c.height)),t=document.createElement('canvas');t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);return blobOf(t,q);}
 /* keep every request under the server limit (4 MB): same quality as before when it fits, otherwise a little smaller */
 async function packImages(canvases){var steps=[[1400,.82],[1300,.74],[1150,.7],[1000,.64],[900,.6]],out=null;
@@ -1109,7 +1122,7 @@ function sortGroups(){var G=[],idx={};SORT.pages.forEach(function(r,i){var key=r
   g.warn=warn;});return G;}
 function renderSort(){var box=$('l-sortbox');box.hidden=false;var G=sortGroups(),bad=G.filter(function(g){return g.warn.length;}).length,opts=roster().map(function(r){return '<option value="'+esc(r)+'">';}).join('');
  var h='<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0;font-size:22px;font-weight:800">סידור העבודות לפי תלמיד</h2><span style="font-size:14px;color:#5A667D">'+G.length+' תלמידים · '+PAGES.length+' דפים'+(bad?' · <b style="color:#B45309">'+bad+' לבדיקה</b>':' · <b style="color:#0E7A6E">הכול מסודר</b>')+'</span></div>'+
-  '<p style="margin:0;font-size:14px;color:#33415C">האפליקציה קראה בראש כל דף את שם התלמיד ומספר העמוד. בדקו, תקנו אם צריך, ואשרו – רק אז מתחילה הבדיקה, תלמיד אחרי תלמיד.</p><datalist id="l-slist">'+opts+'</datalist>';
+  (KEYTXT?'<p style="margin:0;font-size:14px;background:#F6F8FB;border-radius:8px;padding:8px 10px">✓ המחוון של המורה נקרא: '+KEYTXT.split("\n").length+' סעיפים. <a href="#" onclick="document.getElementById(\'l-keyread\').scrollIntoView({behavior:\'smooth\'});return false;" style="color:#1F4E9E;font-weight:700">לבדיקת המחוון</a></p>':'')+'<p style="margin:0;font-size:14px;color:#33415C">האפליקציה קראה בראש כל דף את שם התלמיד ומספר העמוד. בדקו, תקנו אם צריך, ואשרו – רק אז מתחילה הבדיקה, תלמיד אחרי תלמיד.</p><datalist id="l-slist">'+opts+'</datalist>';
  G.forEach(function(g,gi){h+='<div style="border:1px solid '+(g.warn.length?'#F2C27A':'#DDE3EC')+';background:'+(g.warn.length?'#FFFBF2':'#FFFFFF')+';border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">'+
   '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span aria-hidden="true">📁</span><input data-gname="'+gi+'" list="l-slist" value="'+esc(g.who)+'" placeholder="שם התלמיד" aria-label="שם התלמיד" style="flex:1 1 200px;min-height:42px;border:1px solid #C9D3E3;border-radius:8px;padding:0 10px;font:700 16px Heebo,sans-serif"><span style="font-size:13px;color:#5A667D">'+g.pages.length+' דפים</span></div>'+
   (g.warn.length?'<div style="font-size:13px;font-weight:700;color:#B45309">⚠ '+g.warn.map(esc).join(' · ')+'</div>':'')+
