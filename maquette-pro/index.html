@@ -769,12 +769,22 @@ function prompt(i,n,prev){/* i,n = page in the batch */var key=$('l-key').value.
  'Instructions:\n- Find every question or sub-question answered on THIS page. Judge the final answer AND the method; partial credit for a correct method. Double-check every computation.\n- Points from the exam, key or rubric; if unknown use null.\n- The main idea earns the points; deductions usually in small steps; missing conclusion: deduct a little and write the missing part as the comment.\n- Comments are written by hand on the paper by the teacher: very short (max 7 words), Hebrew, teacher\'s voice. Empty when fully correct. Math in plain Unicode.\n- Position: x,y = where the teacher writes the mark, as fractions of the image width (0 = left) and height (0 = top), in empty space beside the END of that answer, never on the student\'s writing.\n- Unreadable: verdict "partial", comment "לא קריא".\n'+
  '- The pages of a WHOLE CLASS are scanned one after another, so first read the header of THIS page: the student\'s name exactly as handwritten (first and last name, Hebrew letters), and the class if written. new_copy = true if this page is the first page of a student\'s exam (a name is written on it, or it is clearly page 1: exam title, first questions); false if it continues the previous student\'s exam. If new_copy is true, ignore the previously graded pages listed above (they belong to another student).\n'+
  'Reply with only this JSON: {"student":{"name":"","class":"","new_copy":true},"items":[{"q":"1א","verdict":"ok"|"partial"|"wrong","points":number|null,"max":number|null,"comment":"","x":0.0,"y":0.0}],"final_comment":"one short encouraging sentence in Hebrew, max 8 words"}';}
-async function ask(text,blobs){var parts=[];for(var i=0;i<blobs.length;i++)parts.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blobs[i])}});parts.push({type:'text',text:text});
- var last=null;for(var m=0;m<MODELS.length;m++){var res=await fetch(PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:MODELS[m],max_tokens:2200,messages:[{role:'user',content:parts}]})});
-  if(res.ok){var d=await res.json();return (d.content||[]).filter(function(c){return c.type==='text';}).map(function(c){return c.text;}).join('');}
-  last=res.status;if(res.status!==400&&res.status!==404)break;}
- throw new Error(last===429?'יותר מדי בקשות כרגע, נסו שוב בעוד דקה.':last===403?'האתר לא מורשה לשרת הבדיקה.':'שרת הבדיקה לא ענה ('+last+').');}
-function parse(t){try{return JSON.parse(t);}catch(e){}var a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1));}catch(e){}}throw new Error('תשובה לא תקינה, נסו שוב.');}
+async function ask(text,blobs,opt){opt=opt||{};var parts=[];for(var i=0;i<blobs.length;i++)parts.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blobs[i])}});parts.push({type:'text',text:text});
+ var last=null,pre=opt.json!==false;for(var m=0;m<MODELS.length;m++){for(var att=0;att<2;att++){var msgs=[{role:'user',content:parts}];if(pre)msgs.push({role:'assistant',content:'{'});
+  var res;try{res=await fetch(PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:MODELS[m],max_tokens:2200,temperature:0,messages:msgs})});}catch(e){last='réseau';continue;}
+  if(res.ok){var d=await res.json(),txt=(d.content||[]).filter(function(c){return c.type==='text';}).map(function(c){return c.text;}).join('');return pre?'{'+txt:txt;}
+  last=res.status;if(res.status===400&&pre){pre=false;att--;continue;}if(res.status===429||res.status>=500){await new Promise(function(r){setTimeout(r,2500);});continue;}break;}
+  if(last!==400&&last!==404)break;}
+ throw new Error(last===429?'יותר מדי בקשות כרגע, נסו שוב בעוד דקה.':last===403?'האתר לא מורשה לשרת הבדיקה.':last===413?'התמונות גדולות מדי לשרת.':'שרת הבדיקה לא ענה ('+last+').');}
+function parse(t){t=String(t||'').trim();var tries=[t];var m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m)tries.push(m[1].trim());
+ for(var k=0;k<tries.length;k++){try{return JSON.parse(tries[k]);}catch(e){}}
+ /* the answer may carry text with math braces such as b_{n+1}: look for every complete JSON object that starts with {" and keep the largest one */
+ var best=null,fix=function(x){return x.replace(/([א-ת])"([א-ת])/g,'$1״$2');};
+ var srcs=[t,fix(t)];for(var sv=0;sv<2&&!best;sv++){t=srcs[sv];
+ for(var i=t.indexOf('{');i>=0;i=t.indexOf('{',i+1)){if(!/^\{\s*"/.test(t.slice(i,i+6)))continue;var depth=0,inS=false,esc=false;
+  for(var j=i;j<t.length;j++){var ch=t[j];if(inS){if(esc)esc=false;else if(ch==='\\')esc=true;else if(ch==='"')inS=false;}else if(ch==='"')inS=true;else if(ch==='{')depth++;else if(ch==='}'){depth--;if(depth===0){var piece=t.slice(i,j+1),o=null;try{o=JSON.parse(piece);}catch(e){try{o=JSON.parse(fix(piece));}catch(e2){}}if(o&&(!best||piece.length>best.n))best={o:o,n:piece.length};break;}}}}
+}
+ if(best)return best.o;throw new Error('תשובה לא תקינה, נסו שוב.');}
 var RED='rgb(196,28,38)';
 function tick(g,x,y,s,kind){g.save();g.strokeStyle=RED;g.lineWidth=Math.max(4,s*.12);g.lineCap='round';g.lineJoin='round';g.beginPath();
  if(kind==='wrong'){g.moveTo(x-s*.35,y-s*.35);g.lineTo(x+s*.35,y+s*.35);g.moveTo(x+s*.35,y-s*.35);g.lineTo(x-s*.35,y+s*.35);}
@@ -796,7 +806,7 @@ function layWords(g,txt,size,maxW){g.font='700 '+size+'px "Playpen Sans Hebrew",
 function drawLines(g,L,x,y,align){g.save();g.fillStyle=RED;g.font='700 '+L.size+'px "Playpen Sans Hebrew", Heebo, sans-serif';g.direction='rtl';g.textAlign=align||'center';L.lines.forEach(function(l,i){g.fillText(l,x,y+L.size*.95+i*L.size*1.2);});g.restore();}
 function annotate(p,items,grade,first,final){var c=document.createElement('canvas');c.width=A4W;c.height=A4H;var g=c.getContext('2d');g.drawImage(p.canvas,0,0);var M=inkMap(p.canvas),ops=[];
  if(first&&grade!=null){var B=placeBox(M,200,140,150,110)||[50,40,250,180,1];M.boxes.push(B);ops.push(function(){var cx=(B[0]+B[2])/2,cy=(B[1]+B[3])/2;g.save();g.strokeStyle=RED;g.lineWidth=6;g.beginPath();g.ellipse(cx,cy,88,58,-.12,0,Math.PI*2);g.stroke();g.fillStyle=RED;g.font='700 58px "Playpen Sans Hebrew", Heebo, sans-serif';g.textAlign='center';g.direction='ltr';g.fillText(String(grade),cx,cy+20);g.restore();});}
- items.forEach(function(it){var px=Math.min(.92,Math.max(.08,Number(it.x)||.85))*A4W,py=Math.min(.95,Math.max(.03,Number(it.y)||.1))*A4H,kind=['ok','partial','wrong'].indexOf(it.verdict)>=0?it.verdict:'partial',pts=(it.points!=null&&it.max!=null)?it.points+'/'+it.max:'';
+ items.filter(function(it){return !it.nodraw;}).forEach(function(it){var px=Math.min(.92,Math.max(.08,Number(it.x)||.85))*A4W,py=Math.min(.95,Math.max(.03,Number(it.y)||.1))*A4H,kind=['ok','partial','wrong'].indexOf(it.verdict)>=0?it.verdict:'partial',pts=(it.points!=null&&it.max!=null)?it.points+'/'+it.max:'';
   g.font='700 40px "Playpen Sans Hebrew", Heebo, sans-serif';var pw=pts?g.measureText(pts).width+12:0,tw=70,B=null,L=null;
   for(var sz=30;sz>=20;sz-=5){L=it.comment?layWords(g,it.comment,sz,sz>=30?340:300):null;var bw=Math.max(tw+pw,L?L.w+8:0),bh=70+(L?L.h+6:0);B=placeBox(M,bw,bh,px,py);if(B&&B[4]<=.003)break;}
   if(!B)return;M.boxes.push(B);(function(B,L,kind,pts,pw){ops.push(function(){var right=B[2];tick(g,right-34,B[1]+38,58,kind);if(pts){g.save();g.fillStyle=RED;g.font='700 40px "Playpen Sans Hebrew", Heebo, sans-serif';g.textAlign='right';g.direction='ltr';g.fillText(pts,right-tw-4,B[1]+52);g.restore();}if(L)drawLines(g,L,right-2,B[1]+70,'right');});})(B,L,kind,pts,pw);});
@@ -821,8 +831,8 @@ function sim(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;var r=function(x,y){ret
  var ta=a.split(' '),tb=b.split(' '),hit=0;ta.forEach(function(t){if(tb.some(function(u){return r(t,u)>=.75;}))hit++;});return Math.max(s,hit/Math.max(ta.length,tb.length));}
 function matchName(read){var R=roster();if(!read)return {name:'',ok:false};if(!R.length)return {name:read.trim(),ok:true};var best='',bs=0;R.forEach(function(r){var v=sim(read,r);if(v>bs){bs=v;best=r;}});return bs>=.6?{name:best,ok:true,score:bs}:{name:read.trim(),ok:false,score:bs};}
 function copyGrade(cp){var pts=0,mx=0,total=Number($('l-max').value)||100;cp.pages.forEach(function(pi){(RES.pd[pi].items||[]).forEach(function(it){if(it.points!=null&&it.max!=null){pts+=Number(it.points)||0;mx+=Number(it.max)||0;}});});if(!mx){/* no points given (no rubric): estimate from the verdicts */var n=0,v=0;cp.pages.forEach(function(pi){(RES.pd[pi].items||[]).forEach(function(it){n++;v+=it.verdict==='ok'?1:it.verdict==='partial'?.5:0;});});return {pts:0,mx:0,grade:n?Math.round(v/n*total):null,est:!!n};}
- return {pts:pts,mx:mx,grade:Math.round(pts/mx*total)};}
-function copyItems(cp){var a=[];cp.pages.forEach(function(pi,k){(RES.pd[pi].items||[]).forEach(function(it){a.push(Object.assign({page:k+1},it));});});return a;}
+ var den=Math.max(mx,total);return {pts:pts,mx:Math.max(mx,total),grade:Math.round(pts/den*total)};}
+function copyItems(cp){var a=[];cp.pages.forEach(function(pi,k){(RES.pd[pi].items||[]).forEach(function(it){a.push(Object.assign({},it,{page:it.nodraw?'—':k+1}));});});return a;}
 function needHelp(cp){var g=copyGrade(cp).grade,thr=Number($('l-thr').value)||85;return g!=null&&g<thr;}
 function cname(cp,i){return cp.name||('תלמיד לא מזוהה '+(i+1));}
 function regroup(){setTimeout(thumbs,0);setTimeout(saveSoon,0);/* rebuild copies from the per-page new_copy flags and names */var C=[];RES.pd.forEach(function(d,i){var st=d.student||{};if(!C.length||d.start){var m=d.forced!=null?{name:d.forced,ok:true}:matchName(st.name);C.push({name:m.name,ok:m.ok,read:st.name||'',cls:st['class']||'',pages:[i]});}else C[C.length-1].pages.push(i);});RES.copies=C;}
@@ -873,18 +883,19 @@ $('l-go').onclick=async function(){if(!PAGES.length)return;
  try{try{await document.fonts.load('700 40px "Playpen Sans Hebrew"');}catch(e){}
   if(!FIX){await classify();busy(false);renderSort();st('בדקו את סידור הדפים לפי תלמיד ואשרו כדי להתחיל את הבדיקה.');return;}
   BATCH=null;$('l-saved').hidden=true;
-  var helpers=[];for(var i=0;i<KEYS.length;i++)helpers.push(await small(KEYS[i].canvas));for(i=0;i<REFS.length;i++)helpers.push(await small(REFS[i].canvas));
-  var pd=[],prev=[],failed=0,nameNow='';
-  for(i=0;i<PAGES.length;i++){st('');busy(true,'בודק את עמוד '+(i+1)+' מתוך '+PAGES.length+((FIX&&FIX.name[i])?' · '+FIX.name[i]:(nameNow?' · '+nameNow:'')),i/PAGES.length);var d;
-   try{d=parse(await ask(prompt(i,PAGES.length,prev),helpers.concat([await small(PAGES[i].canvas)])));}
-   catch(e){if(/שרת|מורשה|בקשות/.test(e&&e.message||'')&&i===0)throw e;failed++;d={student:{name:'',new_copy:false},items:[]};}
-   var stu=d.student||{},start=FIX?FIX.start[i]:((i===0)||stu.new_copy===true||(!!(stu.name&&String(stu.name).trim())&&stu.new_copy!==false));
-   if(start){prev=[];nameNow=FIX?FIX.name[i]:matchName(stu.name).name;}
-   var items=(d.items||[]).filter(function(it){return it&&typeof it==='object';});items.forEach(function(it){prev.push((it.q||'?')+': '+(it.points!=null?it.points+'/'+it.max:it.verdict));});
-   pd.push({student:stu,start:start,forced:FIX&&FIX.start[i]?FIX.name[i]:null,items:items,final:d.final_comment?String(d.final_comment).slice(0,60):''});}
+  var helpC=KEYS.map(function(k){return k.canvas;}).concat(REFS.map(function(r){return r.canvas;}));
+  var groups=[];PAGES.forEach(function(p,i){if(!groups.length||FIX.start[i])groups.push({name:FIX.name[i],pages:[i]});else groups[groups.length-1].pages.push(i);});
+  var pd=PAGES.map(function(){return {student:{},start:false,forced:null,items:[],final:''};}),failed=0,failNames=[];
+  for(var gi=0;gi<groups.length;gi++){var g=groups[gi];st('');busy(true,'בודק את העבודה של '+(g.name||'תלמיד '+(gi+1))+' ('+g.pages.length+' עמודים) · תלמיד '+(gi+1)+' מתוך '+groups.length,gi/groups.length);
+   pd[g.pages[0]].start=true;pd[g.pages[0]].forced=g.name;var d=null,err=null;
+   for(var tryN=0;tryN<2&&!d;tryN++){try{var imgs=await packImages(helpC.concat(g.pages.map(function(i){return PAGES[i].canvas;})));d=parse(await ask(copyPrompt(g.pages.length,KEYS.length,REFS.length),imgs));if(!d||!Array.isArray(d.items))throw new Error('תשובה לא תקינה');}
+    catch(e){err=e;d=null;if(/מורשה/.test(e&&e.message||''))throw e;}}
+   if(!d){failed+=g.pages.length;failNames.push(g.name||('תלמיד '+(gi+1)));continue;}
+   d.items.filter(function(it){return it&&typeof it==='object';}).forEach(function(it){var pg=parseInt(it.page,10);if(isFinite(pg)&&pg>=1&&pg<=g.pages.length){pd[g.pages[pg-1]].items.push(it);}else{it.nodraw=true;pd[g.pages[0]].items.push(it);}});
+   pd[g.pages[g.pages.length-1]].final=d.final_comment?String(d.final_comment).slice(0,60):'';}
   RES={pd:pd,copies:[]};regroup();
   var secs=((performance.now()-t0)/1000).toFixed(0),prepMs=PAGES.reduce(function(s,p){return s+p.ms;},0);
-  $('l-times').textContent=RES.copies.length+' תלמידים · '+PAGES.length+' עמודים · יישור: '+(prepMs/1000).toFixed(1)+' שנ׳ · בדיקה: '+secs+' שנ׳'+(failed?' · '+failed+' עמודים לא נבדקו (נסו שוב)':'');
+  $('l-times').textContent=RES.copies.length+' תלמידים · '+PAGES.length+' עמודים · יישור: '+(prepMs/1000).toFixed(1)+' שנ׳ · בדיקה: '+secs+' שנ׳'+(failed?' · לא נבדק: '+failNames.join(', ')+' – לחצו שוב על הבדיקה':'');
   $('l-out').hidden=false;renderClass();st('הבדיקה הסתיימה: '+RES.copies.length+' תלמידים. לחצו על שם כדי לפתוח את התיק שלו.');$('l-out').scrollIntoView({behavior:'smooth'});}
  catch(e){busy(false);st('הבדיקה נכשלה: '+(e&&e.message||e));}
  finally{busy(false);btn.textContent='3 · סידור לפי תלמיד ובדיקה';btn.disabled=!PAGES.length;}};
@@ -910,6 +921,28 @@ $('l-mkhelp').onclick=async function(){if(!LAST)return;var b=this;b.disabled=tru
   $('h-view').onclick=function(e){e.preventDefault();location.hash='eleve='+link().split('#eleve=')[1];};}
  catch(e){box.innerHTML='<p style="margin:0;color:#C8102E">לא הצלחתי להכין את הדף: '+esc(e&&e.message||e)+'</p>';}
  finally{b.disabled=false;}};
+/* ===== Whole-copy correction: all pages of ONE student in one request, like a teacher reading the full copy ===== */
+function copyPrompt(np,nk,nr){var key=$('l-key').value.trim(),max=Number($('l-max').value)||100;
+ return 'You are an experienced, fair Israeli teacher correcting ONE student\'s complete handwritten exam. Subject: '+$('l-sub').value+'. Total points of the exam: '+max+'.\n'+
+ (nk?'Images 1 to '+nk+' are the teacher\'s answer key: her solution with the points of every question (and possibly the exam questions).\n':'')+
+ (nr?'The next '+nr+' image(s) are copies of the same exam already corrected by this teacher: learn her standard (what earns full marks, how much she deducts, her short comments) and grade the same way.\n':'')+
+ 'The LAST '+np+' image(s) are the student\'s pages, in order: student page 1 to '+np+'.\n'+
+ 'Teacher\'s rubric as text (may be empty):\n<<<\n'+key+'\n>>>\n'+
+ 'Method (do it silently, do not write it):\n'+
+ '1. First read the teacher\'s key and rubric: list every question and sub-question with its points. Your items must cover ALL of them, in the order of the exam.\n'+
+ '2. Read the whole copy before grading. A page without a question number that starts with calculations continues the question of the previous page (e.g. "המשך"). A question may be split over several pages: grade it once, where its final answer is.\n'+
+ '3. Never take into account drawings (e.g. a flower) or notes unrelated to the exercise (an apology, a message to the teacher): no points, no comment, no mark.\n'+
+ '4. A sheet of the printed exam with the student\'s scribbles is part of the copy: grade what is answered there too.\n'+
+ '5. For every item judge the final answer AND the steps: a correct final answer reached through a wrong step does not get full points; a correct method with a small slip gets partial points, as the teacher does. Double-check every computation yourself.\n'+
+ '6. A question or sub-question with no answer anywhere in the copy: points 0, page null, comment "לא נמצאה תשובה". If the student wrote "המשך בעמוד הבא" and that page is missing, comment "חסר עמוד?".\n'+
+ '7. Comments are written by hand on the paper in the teacher\'s voice: very short (max 7 words), Hebrew, empty when fully correct. Math in plain Unicode (x², √, ·), never LaTeX, never the characters { } or the double-quote character inside a comment (write ״ for Hebrew abbreviations).\n'+
+ '8. Position of each mark: page = the student page number (1 to '+np+') where the answer ends; x,y = fractions of that page\'s width (0 = left) and height (0 = top), in empty space beside the END of the answer, never on the writing.\n'+
+ 'Reply with ONLY this JSON, no text before or after: {"items":[{"q":"1א","verdict":"ok"|"partial"|"wrong","points":number,"max":number,"comment":"","page":1,"x":0.0,"y":0.0}],"final_comment":"one short encouraging sentence in Hebrew, max 8 words"}';}
+async function enc64(c,maxSide,q){var k=Math.min(1,maxSide/Math.max(c.width,c.height)),t=document.createElement('canvas');t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);return blobOf(t,q);}
+/* keep every request under the server limit (4 MB): same quality as before when it fits, otherwise a little smaller */
+async function packImages(canvases){var steps=[[1400,.82],[1300,.74],[1150,.7],[1000,.64],[900,.6]],out=null;
+ for(var s=0;s<steps.length;s++){out=[];var tot=0;for(var i=0;i<canvases.length;i++){var b=await enc64(canvases[i],steps[s][0],steps[s][1]);out.push(b);tot+=b.size;}if(tot*1.37<3.3e6)return out;}return out;}
+
 /* ===== Teacher folders: classes -> students -> subjects -> corrected copies. Kept only on this device (IndexedDB). ===== */
 var PDB=null;
 function pdb(){return PDB||(PDB=new Promise(function(res,rej){if(!window.indexedDB)return rej(new Error('no-idb'));var r=indexedDB.open('mb-prof',1);r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains('classes'))d.createObjectStore('classes',{keyPath:'id'});if(!d.objectStoreNames.contains('records')){var s=d.createObjectStore('records',{keyPath:'id'});s.createIndex('classId','classId');s.createIndex('batch','batch');}};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};}));}
@@ -1058,7 +1091,7 @@ function saveSoon(){clearTimeout(SAVING);SAVING=setTimeout(function(){saveBatch(
 
 /* ===== Sorting BEFORE correction: name + page number read on every sheet, teacher checks, then correction student by student ===== */
 var SORT=null,FIX=null;
-function sortPrompt(n){return 'These are '+n+' photographed exam pages from ONE class, in scan order (image 1 = first page). For EACH page read only what the student wrote in the header or corners: the full name (first and last name, exactly as handwritten, Hebrew letters), the class if written, and the PAGE number only if the student wrote it as a page number ("עמוד 2 מתוך 3", "עמ׳ 2", "דף 2", "2/3" in the header or a corner): page = that number, of = the total if written. A circled or numbered QUESTION (1, 2, שאלה 3, ①) is NOT a page number: then page = null. Never guess: use "" or null when it is not written. Ignore drawings and anything unrelated to the exam.\nReply with only this JSON: {"pages":[{"k":1,"name":"","class":"","page":null,"of":null}]}';}
+function sortPrompt(n){return 'These are '+n+' photographed exam pages from ONE class, in scan order (image 1 = first page). For EACH page read only what the student wrote in the header or corners: the full name of the student only (first and last name, exactly as handwritten, Hebrew letters; never words like מבחן, במתמטיקה, שאלה, כיתה, שם), the class if written, and the PAGE number only if the student wrote it as a page number ("עמוד 2 מתוך 3", "עמ׳ 2", "דף 2", "2/3" in the header or a corner): page = that number, of = the total if written. A circled or numbered QUESTION (1, 2, שאלה 3, ①) is NOT a page number: then page = null. Never guess: use "" or null when it is not written. Ignore drawings and anything unrelated to the exam.\nReply with only this JSON: {"pages":[{"k":1,"name":"","class":"","page":null,"of":null}]}';}
 async function classify(){var n=PAGES.length,res=[],B=4;for(var s=0;s<n;s+=B){busy(true,'מסדר את הדפים לפי תלמיד: '+Math.min(n,s+B)+' מתוך '+n,s/n);var imgs=[];for(var i=s;i<Math.min(n,s+B);i++)imgs.push(await small(PAGES[i].canvas));
   var d={pages:[]};try{d=parse(await ask(sortPrompt(imgs.length),imgs));}catch(e){if(s===0&&/שרת|מורשה|בקשות/.test(e&&e.message||''))throw e;}
   for(i=0;i<imgs.length;i++){var p=(d.pages||[]).filter(function(x){return Number(x.k)===i+1;})[0]||(d.pages||[])[i]||{};res.push({read:String(p.name||'').trim(),page:p.page!=null&&isFinite(p.page)?Number(p.page):null,of:p.of!=null&&isFinite(p.of)?Number(p.of):null});}}
