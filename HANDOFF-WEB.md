@@ -58,6 +58,15 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 09/12 (midi) : אזור אישי + rangement par lieu, matière, année
+
+- Profil v2 `mb-teacher` : `first,last,phone,email,places[{id,type:'school'|'uni',name,city,address,schoolId,lat,lon}],subjects[],pw{salt,iter,hash},rc{…}` ; déverrouillage `sessionStorage 'mb-unlock'` (30 min, glissant).
+- Routes : `pSignup` (aussi `#prof/setup=<base64url>` pour préremplir), `pLogin`, `pMe` (`#prof/me`), `pHome` (lieux → matières → classes de l'année), `pStudent` (tout l'établissement, matière → année). `#live` renvoie à `#prof` si verrouillé.
+- Classes : `placeId`, `subject`, `year` (année de début, ex. 2026 = תשפ״ז) ; les anciennes classes sont rattachées au premier lieu à l'inscription.
+- Listes : `loadCities()` (ressource `5c78e9fa-…`, cache 30 j), `findSchools()`, `findUnis()` (ressource `b2970446-…`) ; `suggest()` pour le choix dès la première lettre.
+- Test simulé complet OK (inscription, validations, code de secours, sortie, mauvais mot de passe, nouvel onglet, ajout d'une université, cours, correction complète) ; aucune erreur.
+- Reste : chiffrement des données sur l'appareil ; vrai compte sur serveur (entrée depuis tout appareil) ; plusieurs profs sur le même appareil.
+
 ## Fait le 09/12 : recherche de l'école dans la liste officielle
 
 - `findSchools(q,city)` → `datastore_search` sur la ressource `2055063b-93e8-4d6a-b2c5-c253d18c0cf6` (data.gov.il, CORS ouvert), filtre `NOT_SCHOOL`, tri ville puis nom ; `itm2wgs()` convertit X/Y (ITM) en GPS.
