@@ -1088,9 +1088,17 @@ function suggest(inp,box,getList,onPick,label){var seq=0;
   if(!a.length&&!b.length)box.innerHTML='<span style="font-size:13px;color:#5A667D">לא נמצא '+label+' שמתחיל כך.</span>';});
  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){var f=box.querySelector('[data-i]');if(f){e.preventDefault();f.click();}}});}
 /* --- universités et collèges : liste officielle (data.gov.il) --- */
-async function findUnis(q,city){var words=norm(q+' '+(city||''));if(words.length<2)return [];
- var j=await fetch('https://data.gov.il/api/3/action/datastore_search?resource_id=b2970446-98e0-483a-86c1-7ec00170b386&limit=80&q='+encodeURIComponent(words)+'&fields=UNIQ_ID,NAME,SETL_NAME,X,Y').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
- return (j.result.records||[]).map(function(r){var ll=r.X&&r.Y?itm2wgs(+r.X,+r.Y):null;return {id:r.UNIQ_ID,name:String(r.NAME||'').trim(),city:String(r.SETL_NAME||'').trim(),level:'אקדמיה',lat:ll&&ll[0],lon:ll&&ll[1]};})
+var UNIS=null;
+function loose(t){return norm(t).replace(/[וי]/g,'');}
+function cleanUni(n){n=String(n||'').replace(/\s*-\s*/g,' ').replace(/\s+/g,' ').trim();return n.replace(/^אונברסיט/,'אוניברסיט').replace(/^האונברסיט/,'האוניברסיט').replace(/אונברסיטת/g,'אוניברסיטת');}
+async function loadUnis(){if(UNIS)return UNIS;try{var c=JSON.parse(localStorage.getItem('mb-unis')||'null');if(c&&c.t>Date.now()-30*864e5&&c.l.length>100){UNIS=c.l;return UNIS;}}catch(e){}
+ var get=function(rid){return fetch('https://data.gov.il/api/3/action/datastore_search?resource_id='+rid+'&limit=1000&fields=UNIQ_ID,NAME,SETL_NAME,X,Y').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){return j.result.records||[];});};
+ var A=await get('1c53badd-f3e3-47c8-b89d-6024ef2e84d3'),B=await get('b2970446-98e0-483a-86c1-7ec00170b386').catch(function(){return [];}),seen={},l=[];
+ A.concat(B).forEach(function(r){var n=cleanUni(r.NAME),city=String(r.SETL_NAME||'').replace(/^null$/,'').trim();if(!n||/^(ספריה|בית הסטודנט|מרכז ספורט|לימודים כלליים)/.test(n))return;var k=loose(n)+'|'+loose(city);if(seen[k])return;seen[k]=1;
+  var ll=r.X&&r.Y?itm2wgs(+r.X,+r.Y):null;l.push({id:String(r.UNIQ_ID),name:n,city:city,level:'אקדמיה',lat:ll&&ll[0],lon:ll&&ll[1]});});
+ UNIS=l;try{localStorage.setItem('mb-unis',JSON.stringify({t:Date.now(),l:l}));}catch(e){}return l;}
+async function findUnis(q,city){var w=loose(q).split(' ').filter(Boolean);if(!w.length)return [];var all=await loadUnis();
+ return all.filter(function(r){var t=loose(r.name+' '+r.city);return w.every(function(x){return t.indexOf(x)>=0;});})
   .sort(function(a,b){return a.city.localeCompare(b.city,'he')||a.name.localeCompare(b.name,'he');});}
 /* --- choix d'un lieu de travail (école ou université) --- */
 function placeHTML(x,pre){pre=pre||{};var uni=pre.type==='uni';
