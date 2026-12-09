@@ -58,6 +58,14 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 09/12 : recherche de l'école dans la liste officielle
+
+- `findSchools(q,city)` → `datastore_search` sur la ressource `2055063b-93e8-4d6a-b2c5-c253d18c0cf6` (data.gov.il, CORS ouvert), filtre `NOT_SCHOOL`, tri ville puis nom ; `itm2wgs()` convertit X/Y (ITM) en GPS.
+- `wireSchoolSearch` sur `#t-school` (attente 350 ms) ; liste `#t-schlist` groupée par ville ; profil : `schoolId`, `lat`, `lon` ; classes : `schoolId`.
+- Les mots génériques (בית ספר, ביה״ס, על יסודי, ע״ש) sont retirés avant la recherche ; un lien prérempli trouve tout seul l'école quand il n'y a qu'un résultat dans la ville.
+- Test simulé OK ; essai réel dans Chrome après envoi.
+- Prochaine étape possible : facultés (jeu « academic »), et carte de toutes les écoles.
+
 ## Fait le 08/12 (nuit) : le prof garde la main + espace de רבקה גירשון
 
 - Tableau de classement : glisser-déposer des pages (pointeur, tactile) + flèches ; renumérotation automatique.
