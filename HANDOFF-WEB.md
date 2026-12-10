@@ -58,6 +58,12 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 10/12 (soir) : traduction du polycopié fiabilisée
+- `penErase()` efface l'encre bleue/rouge de la page envoyée à l'IA ; `dropHand()` retire les éléments `hand:true` et normalise les lettres (`fixLabel`).
+- `trPrompt` : glossaire hébreu des maths + `box` et `hand` sur chaque élément ; `proofPrompt` : 2e passe de relecture (même image effacée).
+- `figBox()` : cadre des figures recalculé à partir des traits (exclut lignes de texte, zones pleines, bordures) ; `out.mask` blanchit les lignes de texte dans la découpe ; `cleanFigure` retire aussi les zones pleines.
+- Testé : e2e15/e2e14/e2e13b OK, rendu sur la vraie photo de Gabriel, essai réel IA (2 appels, ~12 s par page).
+
 ## Fait le 10/12 (fin d'après-midi) : traduction recomposée, marques déplaçables, pages revérifiées, approuver/suivant, alerte ancien corrigé
 
 - Traduction : `trPrompt` → JSON `elements` (h/p/item/table/fig + LaTeX `$…$`) ; `sheetHTML()` ; `cleanFigure()` (tri par trait : bleu/rouge retirés, poussières retirées) ; KaTeX + html2canvas chargés depuis cdnjs à la demande ; `printSheets()` (formules déjà rendues), `downloadPdf()` → `sheetsToCanvases()` + `pdfFromCanvases()`.
