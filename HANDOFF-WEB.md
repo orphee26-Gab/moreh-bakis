@@ -58,6 +58,17 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 10/12 (fin d'après-midi) : traduction recomposée, marques déplaçables, pages revérifiées, approuver/suivant, alerte ancien corrigé
+
+- Traduction : `trPrompt` → JSON `elements` (h/p/item/table/fig + LaTeX `$…$`) ; `sheetHTML()` ; `cleanFigure()` (tri par trait : bleu/rouge retirés, poussières retirées) ; KaTeX + html2canvas chargés depuis cdnjs à la demande ; `printSheets()` (formules déjà rendues), `downloadPdf()` → `sheetsToCanvases()` + `pdfFromCanvases()`.
+- Site : `flushTr()` 4 envois en parallèle, lots de 60, `opt.models` (modèle rapide puis les habituels), `opt.nostop` ; `prefetchTr()` ; progression dans `#mb-trbusy`.
+- Marques : `annotate(…, pdx)` accepte `it.mpos`/`it.hide`, `pd.gpos`/`ghide`, `pd.fpos`/`fhide` et renvoie `c._marks` ; `markEditor()` ; `EDITP`.
+- Pages vides : `pagePrompt()` + `recheckEmpty()` avant mise en cache.
+- `approveNext()`, `nextScan()`, `#l-approve`/`#l-approve2`, `#l-nextscan`.
+- `keyMatches()` + `showModal()` ; `KEYOK` remis à zéro quand le corrigé change.
+- `normC()` (recherche de villes) séparé de `norm()` (noms des élèves).
+- Tests `e2e15` (nouveau), `e2e14`, `e2e13b` OK.
+
 ## Fait le 10/12 (après-midi) : examen + corrigé côte à côte, traduction A4, PDF, stop
 
 - Étape 1 : cartes `#l-pane-exam` et `#l-pane-key` (plus d'onglets) ; `#l-samekey` → `syncSameKey()` copie les pages de l'examen dans `KEYS` (`fromExam`).
