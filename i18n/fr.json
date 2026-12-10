@@ -67,6 +67,7 @@
   "map.teacher": "Vrai prof en visio",
   "lesson.notfound": "Nous n'avons pas trouvé ce thème.",
   "lesson.demo": "Mode démonstration : Nitzotz n'est pas encore relié à l'IA. Tu peux brancher une clé dans les réglages.",
+  "lesson.clear": "Effacer (ניקוי)",
   "lesson.hint": "Indice",
   "lesson.hintmsg": "Donne-moi un indice, s'il te plaît.",
   "lesson.mic": "Micro",

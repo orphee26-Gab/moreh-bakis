@@ -58,6 +58,16 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 10/12 : nouvelle base, langues, note sur 100 stable, traduction des examens, paiement, admin
+
+- Base : `#mb-side` (menu fixe) et `#mb-tools` (langue + soleil/lune) créés par `buildShell()` ; `body.mb-shell` ; anciennes vues de démonstration renvoyées vers `#prof` ; nouvelles vues `#pay` (`renderPay`) et `#admin` (`renderAdmin`, visible si l'empreinte SHA-256 du mail = `ADMIN_H`).
+- Langues : `LANGS` he/fr/en/ru/ar ; `setLang`, `applyDir`, `scanTr` + `flushTr` (traduction par lots de 40 via le proxy, cache `localStorage 'mb-tr:<lang>'`, `translate="no"` pour ce qui ne doit pas changer), `restoreHe`.
+- Note : `keyMax()`, `examTotal()`, `applyKey()` (questions et points du corrigé, plafonds, absente = 0) ; `copyGrade` sur 100 sans mise à l'échelle ; remplacement du prof `pd[0].tgrade` ; `copyHash()` + cache `localStorage 'mb-gc:<empreinte>'` ; `doubt` dans `mergeRuns`.
+- Correction : onglets `l-pane-key` / `l-pane-exam`, `l-keyclr`, `EXAM` + `trPrompt` + `cleanHTML` + `showTr` ; `fillPick` (`#l-pick`) ; `fixCorners` adapté à la hauteur d'écran ; `findSheet` → `fold` ; `sortPrompt` lit aussi la première question de chaque page, `sortGroups` l'utilise quand il n'y a pas de numéro.
+- Carte : `mapEmbed()` (OpenStreetMap), `revgeo()` / `geocode()` (Nominatim).
+- Élève : bouton `#clr` (ניקוי) dans la leçon (`js/views/study.js`, clé `lesson.clear`).
+- Tests simulés complets OK (`e2e13`) ; aucune erreur.
+
 ## Fait le 09/12 (midi) : אזור אישי + rangement par lieu, matière, année
 
 - Profil v2 `mb-teacher` : `first,last,phone,email,places[{id,type:'school'|'uni',name,city,address,schoolId,lat,lon}],subjects[],pw{salt,iter,hash},rc{…}` ; déverrouillage `sessionStorage 'mb-unlock'` (30 min, glissant).

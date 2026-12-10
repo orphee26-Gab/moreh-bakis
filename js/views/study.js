@@ -136,6 +136,7 @@ export const lesson = {
         <button class="icon" id="x" aria-label="${t('close')}">${icon('x')}</button>
         <div class="dots" id="dots" aria-hidden="true"><span></span><span></span><span></span></div>
         <button class="icon" id="mode" aria-label="${t('lesson.switch')}">${icon(L.mode === 'voice' ? 'keyboard' : 'mic')}</button>
+        <button class="icon" id="clr" aria-label="${t('lesson.clear')}" title="${esc(t('lesson.clear'))}">${icon('trash-2')}</button>
       </div>
       ${L.demo ? `<div class="warn lesson-note">${icon('info')}<span>${t('lesson.demo')}</span></div>` : ''}
       <div class="stage">${mascot('idle', 64)}<div class="board" id="board" dir="auto"></div></div>
@@ -232,6 +233,14 @@ export const lesson = {
     }
 
     el('#x').onclick = () => go(d.back);
+    el('#clr').onclick = async () => {
+      if (L.busy) return;
+      stopSpeaking(); stopListening();
+      chatEl.innerHTML = ''; el('#board').innerHTML = ''; inp.value = '';
+      L.msgs = []; L.done = false; L.marks = []; dots();
+      if (L.demo) L.demo = createDemo(d);
+      await sendUser(START, { hidden: true });
+    };
     el('#mode').onclick = () => {
       if (L.mode === 'voice') { L.mode = 'text'; stopListening(); stopSpeaking(); syncMic(); setMascot(root, 'idle'); }
       else { L.mode = 'voice'; L.auto = true; unlockAudio(); syncMic(); listenOnce(); }
