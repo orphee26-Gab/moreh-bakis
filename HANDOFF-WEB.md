@@ -58,6 +58,13 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 10/12 (14 h 27) : mode sombre, traduction contrôlée 3 fois
+- CSS : `.mb-sheet` / `.mb-paper` restent blancs en mode sombre.
+- `zoomCrops()` + `TRLAB` : page + 2 zooms envoyés à chaque passe ; `auditPrompt()` (contrôleur indépendant, `issues` + `elements`), boucle min. 2 audits, max. 3.
+- `mathT()` rend KaTeX dans `sheetHTML` ; `BADTEX` → réparation par l'IA ; `needMath()` chargé avant la traduction.
+- `fixEsc()` dans `parse()` et `salvageEls()` (LaTeX à barre simple).
+- Tests : e2e13b/14/15/16 + e2e17 (mode sombre) OK ; essai réel IA sur page type polycopié (en) : texte complet, ~57 s.
+
 ## Fait le 10/12 (13 h 19) : traduction réparée, correction en 2 temps
 - Traduction : `elsOf()` / `salvageEls()` (réponse coupée), `ask(...,{max:8000})`, plus de champ `hand`, `dropHand()` refuse une figure > 50 % de la page, la relecture n'est gardée que si elle garde ≥ 85 % du texte (`nText`).
 - Correction : `selfPrompt()` (étape 1 sans corrigé) puis `copyPrompt(...,own)` (étape 2 : le prof a raison) ; `copyHash` préfixé 'm2'.
