@@ -1526,7 +1526,7 @@ async function flushTr(){var L=curLang();if(L==='he'||!TRQ.length)return;var C=t
  TRBUSY--;if(b&&!TRBUSY&&!TRQ.length)b.hidden=true;if(curLang()===L){scanTr();if(TRQ.length)setTimeout(flushTr,50);}}
 function restoreHe(){var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n;while((n=walker.nextNode())){if(n.__tr&&ORIG.has(n)){n.nodeValue=ORIG.get(n);n.__tr=null;}}
  document.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(function(el){var m=ORIGA.get(el);if(!m)return;['placeholder','aria-label','title','alt'].forEach(function(a){if(m[a])el.setAttribute(a,m[a]);});ORIGA.delete(el);});}
-function setLang(l){try{localStorage.setItem('mb-lang',l);}catch(e){}if(l==='he')restoreHe();applyDir();buildShell();watchTr();}
+function setLang(l){restoreHe();TRQ=[];try{localStorage.setItem('mb-lang',l);}catch(e){}applyDir();buildShell();watchTr();}
 function watchTr(){var L=curLang();if(MO){MO.disconnect();MO=null;}if(L==='he')return;var tm=null;MO=new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(function(){applyDir();scanTr();},120);});MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','open']});scanTr();}
 /* ---- paiement : logos, essai d'une semaine, rien n'est encaissé tant que le prestataire n'est pas branché ---- */
 function trialInfo(){var T=getTeacher();if(!T)return null;var start=T.trialStart||T.created||Date.now(),end=start+7*864e5,left=Math.ceil((end-Date.now())/864e5);return {end:end,left:left};}
