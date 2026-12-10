@@ -836,16 +836,37 @@ function syncSameKey(){var on=$('l-samekey')&&$('l-samekey').checked;KEYS=KEYS.f
 $('l-samekey').onchange=syncSameKey;
 $('l-examimg').onchange=async function(e){var fs=Array.from(e.target.files||[]);e.target.value='';if(!fs.length)return;busy(true,'מיישר את טופס המבחן ל־A4',0.1);try{for(var i=0;i<fs.length;i++){var r=await prep(fs[i]);var b=await blobOf(r.canvas,.9);EXAM.pages.push({canvas:r.canvas,blob:b,url:URL.createObjectURL(b)});}}catch(err){st('לא הצלחתי לקרוא את הקובץ: '+(err&&err.message||err));}busy(false);EXAM.tr={};examThumbs();showTr();};
 $('l-examclr').onclick=function(){EXAM.pages.forEach(function(p){URL.revokeObjectURL(p.url);});EXAM={pages:[],tr:{}};examThumbs();showTr();};
-function trPrompt(lang){return 'This image is one A4 page of an Israeli school exam sheet written in Hebrew. Translate EVERY printed or written text of the page into '+TRN[lang][0]+' for a student who does not read Hebrew, keeping the layout of the original page. Split the page into its text blocks in reading order (title, each instruction line or paragraph, each question, each answer option, each table cell, each label of a drawing). For each block give its position on the page as fractions of the page width and height (x,y = top-left corner, w,h = size; 0,0 = top-left of the page) and its translation. Rules: translate every word, add nothing, leave nothing out; keep the exact numbering and the point values; Hebrew item letters become a, b, c… followed by the original letter in parentheses, e.g. a (א); copy every formula, number, unit and symbol exactly; drawings, graphs and geometric figures are NOT blocks (they stay as they are), only their written labels are; size = "title" for titles, "small" for small print, otherwise "normal"; align = "center" when the original line is centred.\nReply with only this JSON: {"blocks":[{"x":0.1,"y":0.05,"w":0.8,"h":0.04,"text":"…","size":"normal","align":"start"}]}';}
+function trPrompt(lang){return 'This image is one A4 page of an Israeli school exam sheet written in Hebrew. Translate EVERY printed or written text of the page into '+TRN[lang][0]+' for a student who does not read Hebrew, keeping the layout of the original page. Split the page into its text blocks in reading order (title, each instruction line or paragraph, each question, each answer option, each table cell, each label of a drawing). For each block give its position on the page as fractions of the page width and height (x,y = top-left corner, w,h = size; 0,0 = top-left of the page) and its translation. Rules: translate every word, add nothing, leave nothing out; keep the exact numbering and the point values; Hebrew item letters become a, b, c… followed by the original letter in parentheses, e.g. a (א); copy every formula, number, unit and symbol exactly (the Hebrew hyphen ־ that joins a prefix like ו־ or ב־ to a word is NOT a minus sign); drawings, graphs and geometric figures are NOT blocks (they stay as they are), only their written labels are; size = "title" for titles, "small" for small print, otherwise "normal"; align = "center" when the original line is centred.\nAlso give src = the original text of the block.\nReply with only this JSON: {"blocks":[{"x":0.1,"y":0.05,"w":0.8,"h":0.04,"src":"…","text":"…","size":"normal","align":"start"}]}';}
+/* the positions read by the AI can drift: snap every block onto the real lines of writing of the photographed page */
+function snapBlocks(src,blocks){var k=620/A4W,W=620,H=Math.round(A4H*k),t=document.createElement('canvas');t.width=W;t.height=H;var g=t.getContext('2d');g.drawImage(src,0,0,W,H);var d=g.getImageData(0,0,W,H).data,ink=new Uint8Array(W*H);
+ for(var p=0;p<W*H;p++){var l=0.299*d[p*4]+0.587*d[p*4+1]+0.114*d[p*4+2];ink[p]=l<150?1:0;}
+ var used=[],lastBottom=0,out=[];
+ blocks.forEach(function(b){if(b.src&&!/[\u0590-\u05FF]/.test(b.src))return;/* labels like A, B on a drawing: nothing to translate */
+  var x0=Math.max(0,Math.floor(clamp01(b.x)*W)-8),x1=Math.min(W,Math.ceil((clamp01(b.x)+clamp01(b.w))*W)+8),py=clamp01(b.y)*H,ph=Math.max(6,clamp01(b.h)*H),win=0.16*H,y0=Math.max(0,Math.floor(Math.max(lastBottom-4,py-win))),y1=Math.min(H,Math.ceil(py+ph+win)),thr=Math.max(3,(x1-x0)*0.015);
+  var rows=[];for(var y=y0;y<y1;y++){var c=0;for(var x=x0;x<x1;x++)c+=ink[y*W+x];rows.push(c>thr?1:0);}
+  var bands=[],st=-1,gap=0;for(var i=0;i<=rows.length;i++){if(i<rows.length&&rows[i]){if(st<0)st=i;gap=0;}else if(st>=0){gap++;if(gap>3||i===rows.length){bands.push([y0+st,y0+i-gap+1]);st=-1;gap=0;}}}
+  bands=bands.filter(function(z){return z[1]-z[0]>=4&&!used.some(function(u){return z[0]<u[1]-2&&z[1]>u[0]+2;});});
+  if(!bands.length){out.push(b);return;}
+  var best=bands.reduce(function(a,z){return Math.abs(z[0]-py)<Math.abs(a[0]-py)?z:a;},bands[0]);
+  var top=best[0],bot=best[1];bands.forEach(function(z){if(z[0]>bot&&z[0]-bot<14&&z[1]-top<=ph*1.6+10)bot=z[1];});
+  var col=new Uint8Array(W);for(y=top;y<bot;y++)for(x=0;x<W;x++)if(ink[y*W+x])col[x]=1;
+  var mnx=W,mxx=0;for(x=x0;x<x1;x++)if(col[x]){if(x<mnx)mnx=x;if(x>mxx)mxx=x;}if(mnx>mxx){mnx=x0;mxx=x1;}
+  /* the line of writing continues past the AI's box (word gaps < 28px): follow it */
+  for(var gp=0,xx=mnx-1;xx>=0&&gp<28;xx--){if(col[xx]){mnx=xx;gp=0;}else gp++;}for(gp=0,xx=mxx+1;xx<W&&gp<28;xx++){if(col[xx]){mxx=xx;gp=0;}else gp++;}
+  used.push([top,bot]);lastBottom=bot;
+  var cx=Math.max(0,mnx-3)/W,cw=Math.min(W,mxx-mnx+7)/W,tx=Math.max(0.05,Math.min(cx,clamp01(b.x))),tr=Math.min(0.95,Math.max(cx+cw,clamp01(b.x)+clamp01(b.w)));
+  out.push(Object.assign({},b,{cx:cx,cw:cw,cy:Math.max(0,top-3)/H,ch:(bot-top+6)/H,x:tx,w:Math.max(cw,tr-tx),y:Math.max(0,top-3)/H,h:(bot-top+6)/H}));});
+ return out;}
+window.__trTools={snap:function(c,b){return snapBlocks(c,b);},render:function(c,b,l){return renderTrPage(c,b,l);}};
 function clamp01(v){v=Number(v);return isFinite(v)?Math.max(0,Math.min(1,v)):0;}
 function wrapLines(g,text,maxW){var out=[];String(text||'').split(/\n/).forEach(function(par){var words=par.split(/\s+/).filter(Boolean),line='';if(!words.length){out.push('');return;}words.forEach(function(w){var t=line?line+' '+w:w;if(g.measureText(t).width<=maxW||!line)line=t;else{out.push(line);line=w;}});if(line)out.push(line);});return out;}
 /* the translated page = the photographed page, each text block covered with white paper and rewritten in the chosen language; drawings untouched */
 function renderTrPage(src,blocks,lang){var c=document.createElement('canvas');c.width=A4W;c.height=A4H;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,A4W,A4H);g.drawImage(src,0,0,A4W,A4H);
  var rtl=TRN[lang][1]==='rtl',font=rtl?'"Noto Sans Arabic","Geeza Pro",Tahoma,Arial,sans-serif':'Heebo,Arial,"Helvetica Neue",sans-serif',pad=6;
  var R=blocks.map(function(b){var x=clamp01(b.x)*A4W,y=clamp01(b.y)*A4H,w=Math.max(30,clamp01(b.w)*A4W),h=Math.max(22,clamp01(b.h)*A4H);if(x+w>A4W)w=A4W-x;if(y+h>A4H)h=A4H-y;return {x:x,y:y,w:w,h:h,b:b};});
- g.fillStyle='#fff';R.forEach(function(r){g.fillRect(r.x-pad,r.y-pad,r.w+2*pad,r.h+2*pad);});
+ g.fillStyle='#fff';R.forEach(function(r){var b=r.b;if(b.cw!=null)g.fillRect(b.cx*A4W-pad,b.cy*A4H-pad,b.cw*A4W+2*pad,b.ch*A4H+2*pad);else g.fillRect(r.x-pad,r.y-pad,r.w+2*pad,r.h+2*pad);});
  g.fillStyle='#111';g.textBaseline='top';try{g.direction=rtl?'rtl':'ltr';}catch(e){}
- R.forEach(function(r){var b=r.b,max=b.size==='title'?46:b.size==='small'?22:30,size=max,lines=[];for(;size>=10;size-=1){g.font=(b.size==='title'?'700 ':'400 ')+size+'px '+font;lines=wrapLines(g,b.text,r.w);if(lines.length*size*1.22<=r.h+pad*1.6)break;}
+ R.forEach(function(r){var b=r.b,max=b.size==='title'?46:b.size==='small'?22:30,size=max,lines=[];if(b.cw!=null)max=size=Math.max(18,Math.min(max,Math.round(r.h*0.95)));for(;size>=10;size-=1){g.font=(b.size==='title'?'700 ':'400 ')+size+'px '+font;lines=wrapLines(g,b.text,r.w);if(lines.length*size*1.22<=r.h+pad*1.6)break;}
   var center=b.align==='center',lh=size*1.22,y0=r.y+Math.max(0,(r.h-lines.length*lh)/2);g.textAlign=center?'center':(rtl?'right':'left');var xx=center?r.x+r.w/2:(rtl?r.x+r.w:r.x);
   lines.forEach(function(l,i){g.fillText(l,xx,y0+i*lh);});});
  g.font='400 16px Heebo,Arial,sans-serif';g.fillStyle='#8A94A6';g.textAlign='left';g.fillText('('+lang+')',24,A4H-30);return c;}
@@ -873,7 +894,7 @@ async function downloadPdf(cs,lang){var blob=await pdfFromCanvases(cs),a=documen
 document.querySelectorAll('[data-tr]').forEach(function(b){b.onclick=async function(){var lang=b.dataset.tr;if(!EXAM.pages.length)return;if(BUSY){st('יש פעולה שרצה עכשיו – אפשר לעצור אותה בכפתור עצירה.');return;}if(EXAM.tr[lang]){showTr();return;}
  stopNew();var out=[];try{for(var i=0;i<EXAM.pages.length;i++){stopped();busy(true,'מתרגם ל'+TRN[lang][0]+' על דף A4 כמו המקור · עמוד '+(i+1)+' מתוך '+EXAM.pages.length,i/EXAM.pages.length);
    var im=await packImages([EXAM.pages[i].canvas]),raw=await ask(trPrompt(lang),im);stopped();var d=parse(raw),bl=d&&Array.isArray(d.blocks)?d.blocks.filter(function(x){return x&&x.text;}):[];
-   out.push(bl.length?renderTrPage(EXAM.pages[i].canvas,bl,lang):renderTrPlain(String(raw||'').replace(/[{}\[\]"]/g,' '),lang));}
+   out.push(bl.length?renderTrPage(EXAM.pages[i].canvas,snapBlocks(EXAM.pages[i].canvas,bl),lang):renderTrPlain(String(raw||'').replace(/[{}\[\]"]/g,' '),lang));}
   EXAM.tr[lang]=out;busy(false);showTr();st('התרגום ל'+TRN[lang][0]+' מוכן – הוא מוצג ליד המקור.');}
  catch(err){busy(false);if(isStop(err))st('התרגום נעצר. המקור לא השתנה.');else st('התרגום נכשל: '+(err&&err.message||err));}};});
 function showTr(){var box=$('l-trout');if(!EXAM.pages.length){box.innerHTML='';return;}
