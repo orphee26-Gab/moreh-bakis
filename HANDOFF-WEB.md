@@ -58,6 +58,14 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 10/12 (après-midi) : examen + corrigé côte à côte, traduction A4, PDF, stop
+
+- Étape 1 : cartes `#l-pane-exam` et `#l-pane-key` (plus d'onglets) ; `#l-samekey` → `syncSameKey()` copie les pages de l'examen dans `KEYS` (`fromExam`).
+- Traduction : `trPrompt(lang)` → JSON `blocks` (x,y,w,h en fractions) ; `renderTrPage()` (page d'origine + blocs blancs + texte ajusté) ; `renderTrPlain()` en secours ; galerie `#l-trout` (pleine largeur) ; `printPages()` (fenêtre A4 + impression) ; `pdfFromCanvases()` (PDF A4 maison, JPEG) + `downloadPdf()`.
+- Stop : `STOP`, `stopNew()`, `stopped()`, `isStop()` ; `ask()` passe `signal` ; bouton `#l-stop` dans `#l-busy` (fixe en bas) ; contrôles dans `classify`, la boucle de correction et la traduction.
+- `#l-go` toujours cliquable, avec un message quand il n'y a pas de copies.
+- Tests : `e2e14` (nouveau) + `e2e13b` (régression) OK, aucune erreur.
+
 ## Fait le 10/12 : nouvelle base, langues, note sur 100 stable, traduction des examens, paiement, admin
 
 - Base : `#mb-side` (menu fixe) et `#mb-tools` (langue + soleil/lune) créés par `buildShell()` ; `body.mb-shell` ; anciennes vues de démonstration renvoyées vers `#prof` ; nouvelles vues `#pay` (`renderPay`) et `#admin` (`renderAdmin`, visible si l'empreinte SHA-256 du mail = `ADMIN_H`).
