@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מורה בכיס – מקט עיצוב</title>
+<style>
+@font-face{font-family:Heebo;font-weight:400;src:url(https://cdn.jsdelivr.net/npm/@fontsource/heebo/files/heebo-hebrew-400-normal.woff2)}
+@font-face{font-family:Heebo;font-weight:500;src:url(https://cdn.jsdelivr.net/npm/@fontsource/heebo/files/heebo-hebrew-500-normal.woff2)}
+@font-face{font-family:Heebo;font-weight:700;src:url(https://cdn.jsdelivr.net/npm/@fontsource/heebo/files/heebo-hebrew-700-normal.woff2)}
+@font-face{font-family:Heebo;font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/heebo/files/heebo-hebrew-800-normal.woff2)}
+@font-face{font-family:HeeboL;font-weight:400;src:url(https://cdn.jsdelivr.net/npm/@fontsource/heebo/files/heebo-latin-400-normal.woff2)}
+@font-face{font-family:HeeboL;font-weight:700;src:url(https://cdn.jsdelivr.net/npm/@fontsource/heebo/files/heebo-latin-700-normal.woff2)}
+@font-face{font-family:HeeboL;font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/heebo/files/heebo-latin-800-normal.woff2)}
+@font-face{font-family:NotoAr;font-weight:400;src:url(https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-400-normal.woff2)}
+@font-face{font-family:Ru;font-weight:400;src:url(https://cdn.jsdelivr.net/npm/@fontsource/rubik/files/rubik-cyrillic-400-normal.woff2)}
+:root{--bg:#F4F6FB;--card:#fff;--ink:#14213D;--ink2:#4A5878;--line:#E3E8F1;--side:#0E1B36;--side2:#1A2B52;--pri:#2457D6;--pri2:#E8EEFC;--acc:#0FA3A0;--acc2:#E2F6F5;--warn:#B45309;--warn2:#FFF4E5;--red:#C8102E;--red2:#FDECEE;--ok:#0E7A55;--ok2:#E6F5EE;--shadow:0 1px 2px rgba(20,33,61,.06),0 6px 20px rgba(20,33,61,.06)}
+.dark{--bg:#0B1220;--card:#121B2E;--ink:#E8EDF7;--ink2:#9AA8C3;--line:#22304D;--side:#070D19;--side2:#15213A;--pri:#6C93FF;--pri2:#1A2950;--acc:#2CC7C3;--acc2:#11302F;--warn:#F2B35B;--warn2:#33260F;--red:#FF6B7D;--red2:#3A1820;--ok:#4AD39A;--ok2:#10301F;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Heebo,HeeboL,NotoAr,Ru,sans-serif}
+.app{display:grid;grid-template-columns:1fr 248px;min-height:100vh}
+[dir=ltr] .app{grid-template-columns:248px 1fr}
+[dir=ltr] .side{order:-1}
+.side{background:var(--side);color:#C9D4EA;padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;color:#fff;font-weight:800;font-size:20px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#3B6CF0,#0FA3A0);display:grid;place-items:center}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;font-weight:500;color:#C9D4EA;text-decoration:none}
+.nav svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.nav.on{background:var(--side2);color:#fff;box-shadow:inset -3px 0 0 #5B8CFF}
+[dir=ltr] .nav.on{box-shadow:inset 3px 0 0 #5B8CFF}
+.nav .badge{margin-inline-start:auto;background:#C8102E;color:#fff;border-radius:10px;font-size:12px;padding:0 7px;font-weight:700}
+.sect{font-size:12px;color:#7083A8;padding:14px 12px 4px;letter-spacing:.3px}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px;border-radius:12px;background:var(--side2);color:#fff}
+.av{width:38px;height:38px;border-radius:50%;background:#3B6CF0;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.main{padding:18px 28px 32px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.top{display:flex;align-items:center;gap:12px}
+.top h1{margin:0;font-size:24px;font-weight:800}
+.crumb{font-size:13px;color:var(--ink2)}
+.tools{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.pill{height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500}
+.icon{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+.grid{display:grid;gap:16px}
+.k{display:flex;flex-direction:column;gap:2px}.k b{font-size:28px;font-weight:800}.k span{font-size:13px;color:var(--ink2)}
+.btn{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font:700 15px Heebo,HeeboL,sans-serif;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.r{background:var(--red2);border-color:transparent;color:var(--red)}
+.btn.s{height:36px;font-size:14px;padding:0 12px;border-radius:10px}
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
+.t-ok{background:var(--ok2);color:var(--ok)}.t-w{background:var(--warn2);color:var(--warn)}.t-p{background:var(--pri2);color:var(--pri)}.t-r{background:var(--red2);color:var(--red)}.t-a{background:var(--acc2);color:var(--acc)}
+.step{display:flex;gap:10px;align-items:center}
+.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--pri2);color:var(--pri);flex:none}
+.num.done{background:var(--ok);color:#fff}.num.cur{background:var(--pri);color:#fff}
+.bar{flex:1;height:2px;background:var(--line)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th{color:var(--ink2);font-weight:500;text-align:start;padding:8px;border-bottom:1px solid var(--line)}.tbl td{padding:10px 8px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px}
+.tab{padding:8px 14px;border-radius:9px;font-weight:700;font-size:14px;color:var(--ink2)}.tab.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink2)}.fld .in{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;align-items:center;padding:0 12px;color:var(--ink);font-size:15px}
+.note{font-size:12.5px;color:var(--ink2)}
+.paper{background:#fff;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.18);position:relative;aspect-ratio:210/297;overflow:hidden;color:#1d2a44}
+.hand{font-family:'Comic Sans MS',Heebo,cursive;color:#1F3A8A}
+.pen{color:#C41C26;font-weight:700}
+.h{position:absolute;width:16px;height:16px;border-radius:50%;background:#2457D6;border:3px solid #fff;box-shadow:0 0 0 1px #2457D6}
+.menu{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;min-width:170px;z-index:5}
+.menu div{padding:9px 12px;border-radius:8px;display:flex;justify-content:space-between;gap:12px}
+.menu .on{background:var(--pri2);color:var(--pri);font-weight:700}
+.label{position:absolute;top:10px;left:10px;background:#111827;color:#fff;font:700 12px HeeboL,Heebo;padding:4px 10px;border-radius:6px;z-index:9;opacity:.85}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var I={
+home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
+scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>',
+fold:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M21.5 20a6.5 6.5 0 00-4-6"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+help:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5zM4 19.5A2.5 2.5 0 006.5 22H20v-5"/>',
+card:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+shield:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+moon:'<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
+bell:'<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+pin:'<path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>'};
+function ic(n,s){return '<svg viewBox="0 0 24 24" style="width:'+(s||20)+'px;height:'+(s||20)+'px;stroke:currentColor;fill:none;stroke-width:1.8">'+I[n]+'</svg>';}
+var L={he:{dir:'rtl',nav:[['home','דף הבית'],['scan','בדיקת עבודות'],['fold','הכיתות שלי'],['users','תלמידים'],['chart','ציונים ומעקב'],['help','דפי חזרה']],acc:'החשבון',nav2:[['card','מנוי ותשלום'],['gear','הגדרות'],['shield','ניהול (מנהל המערכת)']],lang:'עברית',hi:'בוקר טוב, רבקה',sub:'יום חמישי, 10 בדצמבר · שנת הלימודים תשפ״ז'},
+en:{dir:'ltr',nav:[['home','Home'],['scan','Grade work'],['fold','My classes'],['users','Students'],['chart','Grades & progress'],['help','Practice sheets']],acc:'Account',nav2:[['card','Plan & billing'],['gear','Settings'],['shield','Admin']],lang:'English',hi:'Good morning, Rivka',sub:'Thursday, December 10 · School year 2026–2027'}};
+var S=new URLSearchParams(location.search),scr=S.get('s')||'dash',lg=S.get('l')||'he',dark=S.get('d')==='1',T=L[lg];
+document.documentElement.dir=T.dir;document.documentElement.lang=lg;if(dark)document.body.classList.add('dark');
+function side(on){var h='<aside class="side"><div class="brand"><span class="logo">'+ic('scan',20).replace('stroke:currentColor','stroke:#fff')+'</span>'+(lg==='he'?'מורה בכיס':'Moreh BaKis')+'</div>';
+ T.nav.forEach(function(n,i){h+='<a class="nav'+(i===on?' on':'')+'">'+ic(n[0])+n[1]+(i===1?'<span class="badge">3</span>':'')+'</a>';});
+ h+='<div class="sect">'+T.acc+'</div>';T.nav2.forEach(function(n,i){h+='<a class="nav'+(i+10===on?' on':'')+'">'+ic(n[0])+n[1]+'</a>';});
+ h+='<div class="me"><span class="av">ר</span><span style="display:flex;flex-direction:column;line-height:1.2"><b>'+(lg==='he'?'רבקה גירשון':'Rivka Girshon')+'</b><span style="font-size:12px;color:#9FB0D0">'+(lg==='he'?'מתמטיקה · מקיף ג׳ אשדוד':'Math · Makif Gimel, Ashdod')+'</span></span></div></aside>';return h;}
+function topbar(title,crumb,langOpen){return '<div class="top"><div><div class="crumb">'+crumb+'</div><h1>'+title+'</h1></div><div class="tools" style="position:relative">'+
+ '<span class="pill">'+ic('search',16)+(lg==='he'?'חיפוש תלמיד, כיתה…':'Search student, class…')+'</span><span class="icon">'+ic('bell')+'</span>'+
+ '<span class="pill">'+ic('globe',16)+T.lang+' ▾</span><span class="icon" title="מצב כהה / בהיר">'+ic(dark?'moon':'sun')+'</span>'+
+ (langOpen?'<div class="menu" style="top:42px;'+(T.dir==='ltr'?'right:44px':'left:44px')+'"><div>עברית<span>HE</span></div><div class="on">English<span>EN</span></div><div>Русский<span>RU</span></div><div style="font-family:NotoAr">العربية<span>AR</span></div><div>Français<span>FR</span></div></div>':'')+
+ '</div></div>';}
+function page(on,inner){document.getElementById('root').innerHTML='<div class="app"><main class="main">'+inner+'</main>'+side(on)+'</div>';}
+
+/* ---------- 1. tableau de bord ---------- */
+function dash(langOpen){var he=lg==='he';
+ page(0,topbar(T.hi,T.sub,langOpen)+
+ '<div class="card" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;background:linear-gradient(120deg,var(--pri),#3B6CF0 60%,var(--acc));color:#fff;border:0">'+
+ '<div style="flex:1 1 320px"><div style="font-size:22px;font-weight:800">'+(he?'בדיקת עבודות חדשה – 3 צעדים':'Grade new work – 3 steps')+'</div><div style="opacity:.9;margin-top:4px">'+(he?'בוחרים כיתה, מצלמים את כל הדפים ברצף, והאפליקציה מסדרת לפי תלמיד ובודקת לפי המחוון שלך.':'Pick a class, scan all pages in a row; the app sorts them by student and grades with your rubric.')+'</div>'+
+ '<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">'+[he?'1 · בחירת כיתה':'1 · Class',he?'2 · צילום הדפים':'2 · Scan',he?'3 · בדיקה ואישור':'3 · Review'].map(function(t){return '<span style="background:rgba(255,255,255,.16);border-radius:10px;padding:6px 12px;font-weight:700">'+t+'</span>';}).join('')+'</div></div>'+
+ '<span class="btn" style="background:#fff;color:var(--pri);border:0;height:52px;font-size:17px">'+ic('scan')+(he?'להתחיל עכשיו':'Start now')+'</span></div>'+
+ '<div class="grid" style="grid-template-columns:repeat(4,1fr)">'+[[he?'עבודות מחכות לאישור שלך':'Awaiting your review','3','t-w',he?'יא׳4 · מבחן רבעון ב׳':'11-4 · Term test'],[he?'כיתות':'Classes','2','t-p',he?'יא׳4 · יא׳1':'11-4 · 11-1'],[he?'ממוצע כיתה יא׳4':'Class 11-4 average','74','t-ok',he?'+3 מהמבחן הקודם':'+3 vs last test'],[he?'תלמידים שצריכים חיזוק':'Students needing support','5','t-r',he?'דפי חזרה מוכנים':'Practice sheets ready']].map(function(k){return '<div class="card k"><span>'+k[0]+'</span><b>'+k[1]+'</b><span class="tag '+k[2]+'" style="align-self:flex-start">'+k[3]+'</span></div>';}).join('')+'</div>'+
+ '<div class="grid" style="grid-template-columns:1.6fr 1fr">'+
+ '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:18px">'+(he?'הכיתות שלי · מתמטיקה':'My classes · Math')+'</h2><span class="btn s">+ '+(he?'כיתה חדשה':'New class')+'</span></div>'+
+ '<div class="grid" style="grid-template-columns:repeat(2,1fr);margin-top:12px">'+[['יא׳4','11-4','32','74','t-ok'],['יא׳1','11-1','29','68','t-w']].map(function(c){return '<div style="border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:center;gap:10px"><span style="width:40px;height:40px;border-radius:10px;background:var(--pri2);color:var(--pri);display:grid;place-items:center">'+ic('fold')+'</span><b style="font-size:20px">'+(he?c[0]:c[1])+'</b><span class="tag '+c[4]+'" style="margin-inline-start:auto">'+(he?'ממוצע ':'avg ')+c[3]+'</span></div><span class="note">'+c[2]+(he?' תלמידים · 4 מבחנים השנה':' students · 4 tests this year')+'</span><div style="display:flex;gap:4px;align-items:flex-end;height:36px">'+[60,72,69,c[3]].map(function(v){return '<span style="flex:1;height:'+(v/2.2)+'px;background:var(--pri);opacity:.75;border-radius:4px 4px 0 0"></span>';}).join('')+'</div></div>';}).join('')+'</div></div>'+
+ '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:18px">'+(he?'בית הספר שלי':'My school')+'</h2><div style="display:flex;gap:10px;align-items:center"><span style="width:40px;height:40px;border-radius:10px;background:var(--acc2);color:var(--acc);display:grid;place-items:center">'+ic('pin')+'</span><div><b>'+(he?'מקיף ג׳ ע״ש רוגוזין':'Makif Gimel Rogozin')+'</b><div class="note">'+(he?'אשדוד · סמל מוסד 770461':'Ashdod · school no. 770461')+'</div></div></div>'+mapBox(150)+'</div></div>');}
+function mapBox(h){return '<div style="height:'+h+'px;border-radius:12px;overflow:hidden;position:relative;background:#E6EEF6"><svg viewBox="0 0 400 200" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><rect width="400" height="200" fill="#EAF1E4"/><path d="M0 0H70L40 200H0z" fill="#BFDDF2"/><path d="M60 0l40 200M120 0l-10 200M0 60h400M0 130h400M180 0l30 200M260 0l-20 200M330 0l10 200" stroke="#fff" stroke-width="7"/><path d="M0 95h400M220 0l-30 200" stroke="#F7D98B" stroke-width="5"/><rect x="235" y="70" width="40" height="26" fill="#D9E5CF"/><rect x="140" y="140" width="30" height="30" fill="#D9E5CF"/></svg><div style="position:absolute;left:58%;top:28%;transform:translate(-50%,-100%);color:#C8102E">'+ic('pin',38).replace('fill:none','fill:#C8102E').replace('stroke:currentColor','stroke:#fff')+'</div><div style="position:absolute;left:58%;top:30%;transform:translate(-50%,6px);background:#fff;color:#14213D;border-radius:8px;padding:2px 8px;font:700 12px Heebo;box-shadow:0 2px 6px rgba(0,0,0,.2);white-space:nowrap">מקיף ג׳ ע״ש רוגוזין</div><span style="position:absolute;bottom:6px;left:8px;font:11px HeeboL;color:#4A5878;background:rgba(255,255,255,.8);padding:0 4px;border-radius:4px">31.79622, 34.64456</span></div>';}
+
+/* ---------- 2. correction ---------- */
+function correct(){page(1,topbar('בדיקת עבודות · יא׳4 · מבחן רבעון ב׳','הכיתות שלי › יא׳4 › בדיקה')+
+ '<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px 18px">'+['בחירת כיתה','מבחן ומחוון','צילום ומיון','בדיקה ואישור'].map(function(t,i){return (i?'<span class="bar"></span>':'')+'<span class="step"><span class="num '+(i<2?'done':i===2?'':'cur')+'">'+(i<2?'✓':i+1)+'</span><b style="font-size:14px">'+t+'</b></span>';}).join('').replace('<span class="num ">3','<span class="num done">✓')+'</div>'+
+ '<div class="grid" style="grid-template-columns:330px 1fr 300px;align-items:start">'+
+ /* panneau gauche (dans RTL = à droite de la feuille) : références */
+ '<div class="card" style="display:flex;flex-direction:column;gap:12px"><span class="btn p" style="justify-content:space-between">'+ic('user')+'בחירת תלמיד: דוד כהן <span>▾</span></span>'+
+ '<div class="tabs"><span class="tab on">המבחן (טופס צילום)</span><span class="tab">תיקון המורה (מחוון)</span></div>'+
+ '<div class="paper" style="aspect-ratio:210/240"><div style="padding:14px 16px;font-size:11px;line-height:1.6"><b style="font-size:13px">מבחן רבעון ב׳ – מתמטיקה יא׳</b><br>שאלה 1 (20 נק׳): נתונה סדרה חשבונית…<br>א. מצא את a₁ ו-d (5)<br>ב. חשב את S₁₀ (5)<br>ג. … (5) ד. … (5)<br><br>שאלה 2 (30 נק׳): נתונה הפונקציה f(x)=x³−3x…<br>א. (10) ב. (4) ג. (6) ד. (10)<br><br>שאלה 3 (20 נק׳) · שאלה 4 (30 נק׳)</div></div>'+
+ '<div style="display:flex;gap:8px"><span class="btn s" style="flex:1">החלפת קובץ</span><span class="btn s r">'+ic('trash',16)+'ניקוי</span></div>'+
+ '<div style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px"><b style="font-size:14px">המחוון שנקרא (נעול לכל הכיתה)</b>'+[['1','20','5 · 5 · 5 · 5'],['2','30','10 · 4 · 6 · 10'],['3','20','6 · 6 · 8'],['4','30','8 · 8 · 4 · 10']].map(function(r){return '<div style="display:flex;justify-content:space-between;font-size:14px"><span>שאלה '+r[0]+' <span class="note">('+r[2]+')</span></span><b>'+r[1]+'</b></div>';}).join('')+'<div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px dashed var(--line);padding-top:6px"><span>סה״כ</span><span>100 ✓</span></div></div></div>'+
+ /* feuille */
+ '<div class="card" style="display:flex;flex-direction:column;gap:10px;padding:14px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag t-ok">✓ שם התלמיד מופיע בכל 4 הדפים</span><span class="tag t-a">זוהה דף מקופל – נסרק במלואו (2 חצאים)</span><span style="margin-inline-start:auto;display:flex;gap:6px"><span class="btn s">התאמה למסך</span><span class="btn s">עמוד 1 / 4 ▾</span></span></div>'+
+ '<div style="background:var(--bg);border-radius:12px;padding:18px;display:grid;place-items:center"><div class="paper" style="width:360px">'+
+ '<div style="position:absolute;inset:0;background:repeating-linear-gradient(#fff 0 25px,#DCE6F5 25px 26px)"></div><div style="position:absolute;top:50%;left:0;right:0;border-top:1px dashed #B9C3D3"></div>'+
+ '<div class="hand" style="position:absolute;top:14px;right:18px;font-size:13px">דוד כהן · יא׳4 · עמוד 1</div>'+
+ '<div class="hand" style="position:absolute;top:56px;right:22px;font-size:12px;line-height:26px;width:62%">1א. a₁ = 3 , d = 4<br>1ב. S₁₀ = 10/2·(6+36) = 210<br>1ג. a₂₀ = 3+19·4 = 79<br>2א. f\'(x) = 3x² − 3 = 0 → x=±1</div>'+
+ '<div class="pen" style="position:absolute;top:58px;left:22px;font-size:20px">✓ 5</div><div class="pen" style="position:absolute;top:84px;left:22px;font-size:20px">✓ 5</div><div class="pen" style="position:absolute;top:110px;left:22px;font-size:20px">✓ 5</div><div class="pen" style="position:absolute;top:136px;left:16px;font-size:13px;width:90px;text-align:center">½ חסר מינימום/מקסימום · 6/10</div>'+
+ '<div class="pen" style="position:absolute;bottom:24px;left:24px;width:70px;height:70px;border:3px solid #C41C26;border-radius:50%;display:grid;place-items:center;font-size:24px">82</div>'+
+ '<span class="h" style="top:-6px;right:-6px"></span><span class="h" style="top:-6px;left:-6px"></span><span class="h" style="bottom:-6px;right:-6px"></span><span class="h" style="bottom:-6px;left:-6px"></span>'+
+ '</div></div><p class="note" style="margin:0;text-align:center">הדף כולו גלוי – אפשר לגרור את הנקודות הכחולות אם צריך, ולגלול למעלה ולמטה בחופשיות.</p></div>'+
+ /* note et contrôle du prof */
+ '<div class="card" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;justify-content:space-between"><b>ציון מוצע</b><span class="tag t-p">לפי המחוון שלך</span></div>'+
+ '<div style="display:flex;align-items:baseline;gap:6px"><b style="font-size:46px;color:var(--red);line-height:1">82</b><span style="font-size:18px;color:var(--ink2)">/ 100</span></div>'+
+ '<span class="tag t-ok" style="align-self:flex-start">🔒 קבוע: אותה עבודה = אותו ציון</span>'+
+ '<table class="tbl"><tr><th>שאלה</th><th>נקודות</th><th></th></tr>'+[['1','20','20'],['2','30','24'],['3','20','14'],['4','30','24']].map(function(r){return '<tr><td>'+r[0]+'</td><td><span style="border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-weight:700">'+r[2]+'</span> / '+r[1]+'</td><td class="note">✎</td></tr>';}).join('')+'</table>'+
+ '<div class="fld">הערה לתלמיד<div class="in" style="height:auto;min-height:60px;align-items:flex-start;padding:8px 12px;font-size:14px">עבודה טובה! לחזור על מציאת נקודות קיצון.</div></div>'+
+ '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><span class="btn s">✎ עריכת הציון</span><span class="btn s r">מחיקת הציון</span><span class="btn s">✎ עריכת ההערה</span><span class="btn s r">מחיקת ההערה</span></div>'+
+ '<span class="btn p" style="justify-content:center">✓ אישור ומעבר לתלמיד הבא</span><span class="note">המורה תמיד מחליט/ה: אפשר לשנות כל נקודה, למחוק את הציון או את ההערה, ולכתוב תיקון משלך.</span></div></div>');}
+
+/* ---------- 3. élève ---------- */
+function student(){document.getElementById('root').innerHTML='<div class="app"><main class="main">'+topbar('שלום נועה 👋','המורה הפרטי שלי · מתמטיקה 5 יח״ל')+
+ '<div class="grid" style="grid-template-columns:1fr 320px;align-items:start"><div class="card" style="display:flex;flex-direction:column;gap:12px;min-height:600px"><div style="display:flex;align-items:center;gap:8px"><b>שיחה: סדרות חשבוניות</b><span class="btn s r" style="margin-inline-start:auto">'+ic('trash',16)+'ניקוי</span></div>'+
+ '<div style="align-self:flex-start;background:var(--pri);color:#fff;border-radius:14px 14px 4px 14px;padding:10px 14px;max-width:70%">איך מוצאים את סכום 10 האיברים הראשונים?</div>'+
+ '<div style="align-self:flex-end;background:var(--bg);border-radius:14px 14px 14px 4px;padding:10px 14px;max-width:75%;line-height:1.7">נשתמש בנוסחה S<sub>n</sub> = n/2 · (2a₁ + (n−1)d).<br>בואי ננסה יחד: מה a₁ ומה d בתרגיל שלך?</div>'+
+ '<div style="align-self:flex-start;background:var(--pri);color:#fff;border-radius:14px 14px 4px 14px;padding:10px 14px">a₁ = 3 ו-d = 4</div>'+
+ '<div style="align-self:flex-end;background:var(--bg);border-radius:14px 14px 14px 4px;padding:10px 14px;max-width:75%">מעולה! עכשיו הציבי n = 10. מה יוצא?</div>'+
+ '<div style="margin-top:auto;display:flex;gap:8px"><div class="in" style="flex:1;height:48px;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;padding:0 14px;color:var(--ink2)">כתבו שאלה, או צלמו תרגיל…</div><span class="btn">📷</span><span class="btn p">שליחה</span></div></div>'+
+ '<div class="card" style="display:flex;flex-direction:column;gap:10px"><b>דף חזרה מהמורה</b><span class="tag t-r" style="align-self:flex-start">חדש · מבחן רבעון ב׳</span><span class="note">3 תרגילים על נקודות קיצון, לפי הטעויות שלך במבחן.</span><span class="btn p" style="justify-content:center">להתחיל לתרגל</span></div></div></main>'+
+ '<aside class="side"><div class="brand"><span class="logo">'+ic('scan',20).replace('stroke:currentColor','stroke:#fff')+'</span>מורה בכיס</div>'+[['help','המורה הפרטי שלי',1],['fold','העבודות שלי'],['chart','ההתקדמות שלי'],['card','מנוי'],['gear','הגדרות']].map(function(n){return '<a class="nav'+(n[2]?' on':'')+'">'+ic(n[0])+n[1]+'</a>';}).join('')+'<div class="me"><span class="av" style="background:#0FA3A0">נ</span><b>נועה · יא׳4</b></div></aside></div>';}
+
+/* ---------- 4. admin ---------- */
+function admin(){page(12,topbar('ניהול המערכת','גישה למנהל בלבד · gabriel')+
+ '<div class="grid" style="grid-template-columns:repeat(4,1fr)">'+[['מורים רשומים','48','t-p','+6 השבוע'],['מחוברים עכשיו','7','t-ok','● בזמן אמת'],['כניסות היום','31','t-a','ממוצע 24'],['מנויים בתשלום','19','t-w','40% מהרשומים']].map(function(k){return '<div class="card k"><span>'+k[0]+'</span><b>'+k[1]+'</b><span class="tag '+k[2]+'" style="align-self:flex-start">'+k[3]+'</span></div>';}).join('')+'</div>'+
+ '<div class="grid" style="grid-template-columns:1fr 330px;align-items:start"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0;font-size:18px">משתמשים</h2><span style="display:flex;gap:6px"><span class="pill">כולם ▾</span><span class="pill">'+ic('search',16)+'חיפוש</span><span class="btn s">ייצוא CSV</span></span></div>'+
+ '<table class="tbl"><tr><th>שם</th><th>מוסד</th><th>עיר</th><th>כניסה אחרונה</th><th>מצב</th><th></th></tr>'+
+ [['מורה א׳','מקיף ג׳ ע״ש רוגוזין','אשדוד','לפני 3 דק׳','t-ok','מחובר/ת'],['מורה ב׳','אורט אבו קוידר','נווה מדבר','היום 08:12','t-p','מנוי שנתי'],['מרצה ג׳','אוניברסיטת בר אילן','רמת גן','אתמול','t-w','ניסיון – 9 ימים'],['מורה ד׳','תיכון הרצוג','כפר סבא','לפני 5 ימים','t-r','תשלום נכשל'],['מורה ה׳','מקיף י׳','אשדוד','לפני שבועיים','t-p','מנוי חודשי']].map(function(r,i){return '<tr'+(i===0?' style="background:var(--pri2)"':'')+'><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="note">'+r[3]+'</td><td><span class="tag '+r[4]+'">'+r[5]+'</span></td><td><a style="color:var(--pri);font-weight:700">פרטים ›</a></td></tr>';}).join('')+'</table>'+
+ '<div style="margin-top:14px"><b style="font-size:14px">כניסות ב-14 הימים האחרונים</b><div style="display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:8px">'+[8,12,9,14,18,6,3,15,21,19,24,26,29,31].map(function(v){return '<span style="flex:1;height:'+(v*2.8)+'px;background:var(--acc);border-radius:4px 4px 0 0"></span>';}).join('')+'</div></div></div>'+
+ '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;align-items:center"><span class="av">א</span><div><b>מורה א׳</b><div class="note">מתמטיקה · נרשמה 09.12.2026</div></div></div>'+
+ [['טלפון נייד','05X-XXX-XXXX'],['דואר אלקטרוני','teacher@example.com'],['מוסד','מקיף ג׳ ע״ש רוגוזין, אשדוד'],['כיתות','יא׳4 · יא׳1 (61 תלמידים)'],['מנוי','ניסיון – 21 ימים נותרו'],['פעילות','4 בדיקות · 118 דפים']].map(function(r){return '<div class="fld">'+r[0]+'<div class="in" style="height:38px">'+r[1]+'</div></div>';}).join('')+'<div style="display:flex;gap:8px"><span class="btn s" style="flex:1">שליחת מייל</span><span class="btn s" style="flex:1">התקשרות</span></div><span class="note">רק שם, פרטי קשר, מוסד וסטטיסטיקה. עבודות ושמות התלמידים לא מוצגים למנהל.</span></div></div>');}
+
+/* ---------- 5. paiement ---------- */
+function pay(){page(10,topbar('מנוי ותשלום','חודש ניסיון חינם · אפשר לבטל בכל רגע')+
+ '<div class="grid" style="grid-template-columns:repeat(3,1fr)">'+[['ניסיון','חינם','30 יום, עד 2 כיתות',''],['חודשי','₪ XX','לחודש · כיתות ללא הגבלה','t-p'],['שנתי','₪ XXX','לשנה · חודשיים מתנה','t-ok']].map(function(p,i){return '<div class="card" style="display:flex;flex-direction:column;gap:8px;'+(i===2?'border:2px solid var(--pri)':'')+'">'+(i===2?'<span class="tag t-p" style="align-self:flex-start">הכי משתלם</span>':'')+'<b style="font-size:18px">'+p[0]+'</b><b style="font-size:34px">'+p[1]+'</b><span class="note">'+p[2]+'</span><span class="btn '+(i===2?'p':'')+'" style="justify-content:center">'+(i===0?'המסלול הנוכחי':'בחירה')+'</span></div>';}).join('')+'</div>'+
+ '<div class="grid" style="grid-template-columns:1.2fr 1fr;align-items:start"><div class="card" style="display:flex;flex-direction:column;gap:14px"><h2 style="margin:0;font-size:18px">אמצעי תשלום</h2><div class="grid" style="grid-template-columns:repeat(5,1fr);gap:10px">'+
+ [['כרטיס אשראי','<span style="font:800 13px HeeboL;color:#1A1F71">VISA</span> <span style="display:inline-flex"><i style="width:14px;height:14px;border-radius:50%;background:#EB001B;display:inline-block"></i><i style="width:14px;height:14px;border-radius:50%;background:#F79E1B;display:inline-block;margin-inline-start:-6px"></i></span>',1],['PayPal','<span style="font:800 15px HeeboL;color:#003087">Pay<span style="color:#009CDE">Pal</span></span>'],['Apple Pay','<span style="font:700 15px HeeboL;color:var(--ink)"> Pay</span>'],['Google Pay','<span style="font:700 15px HeeboL"><span style="color:#4285F4">G</span> Pay</span>'],['bit','<span style="font:800 18px HeeboL;color:#fff;background:#00B3B0;border-radius:6px;padding:0 8px">bit</span>']].map(function(m){return '<div style="border:'+(m[2]?'2px solid var(--pri)':'1px solid var(--line)')+';border-radius:12px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--card)">'+m[1]+'<span style="font-size:12px;color:var(--ink2)">'+m[0]+'</span></div>';}).join('')+'</div>'+
+ '<div class="fld">מספר כרטיס<div class="in" dir="ltr" style="justify-content:flex-end">•••• •••• •••• ••••</div></div><div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:10px"><div class="fld">תוקף<div class="in" dir="ltr">MM / YY</div></div><div class="fld">CVV<div class="in" dir="ltr">•••</div></div><div class="fld">תשלומים<div class="in">1 ▾</div></div></div>'+
+ '<span class="btn p" style="justify-content:center;height:50px">תשלום מאובטח</span><span class="note">🔒 פרטי הכרטיס נקלטים ישירות אצל חברת הסליקה (תקן PCI) – האפליקציה אף פעם לא רואה ולא שומרת אותם. חשבונית מס נשלחת במייל.</span></div>'+
+ '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:18px">סיכום</h2><div style="display:flex;justify-content:space-between"><span>מסלול שנתי</span><b>₪ XXX</b></div><div style="display:flex;justify-content:space-between" class="note"><span>מע״מ כלול</span><span></span></div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;font-weight:800;font-size:18px"><span>לתשלום</span><span>₪ XXX</span></div><span class="note">בהמשך: מנוי לבית ספר שלם, ומנוי לתלמידים ולהורים.</span></div></div>');}
+
+/* ---------- 6. inscription avec carte ---------- */
+function signup(){document.getElementById('root').innerHTML='<div style="min-height:100vh;display:grid;grid-template-columns:1fr 1fr">'+
+ '<div style="padding:40px 56px;display:flex;flex-direction:column;gap:14px;background:var(--card)"><div style="display:flex;align-items:center;gap:10px"><span class="logo">'+ic('scan',20).replace('stroke:currentColor','stroke:#fff')+'</span><b style="font-size:22px">מורה בכיס</b><span style="margin-inline-start:auto;display:flex;gap:8px"><span class="pill">'+ic('globe',16)+'עברית ▾</span><span class="icon">'+ic('sun')+'</span></span></div>'+
+ '<div style="display:flex;align-items:center;gap:8px">'+['פרטים','מקום עבודה','כיתות','סיסמה'].map(function(t,i){return (i?'<span class="bar"></span>':'')+'<span class="step"><span class="num '+(i===0?'done':i===1?'cur':'')+'">'+(i===0?'✓':i+1)+'</span><b style="font-size:13px">'+t+'</b></span>';}).join('')+'</div>'+
+ '<h1 style="margin:6px 0 0;font-size:26px">איפה את/ה מלמד/ת?</h1><span class="note" style="font-size:14px">בוחרים מהרשימה הרשמית – הכתובת והמיקום על המפה מתמלאים לבד.</span>'+
+ '<div class="tabs" style="align-self:flex-start"><span class="tab on">🏫 בית ספר</span><span class="tab">🎓 אוניברסיטה / מכללה</span></div>'+
+ '<div class="fld">עיר / יישוב<div class="in">אשד<span style="opacity:.4">|</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap">'+['אשדוד','אשדות יעקב (איחוד)','אשדות יעקב (מאוחד)','חצור-אשדוד'].map(function(c,i){return '<span class="tag '+(i===0?'t-p':'')+'" style="border:1px solid var(--line);padding:6px 12px;font-size:14px">'+c+'</span>';}).join('')+'</div>'+
+ '<div class="fld">שם בית הספר<div class="in">מקיף ג</div></div><div style="border:1px solid var(--line);border-radius:12px;overflow:hidden">'+[['מקיף ג׳ ע״ש רוגוזין','חט״ב + עליונה · ממלכתי',1],['מקיף ז׳','חט״ב + עליונה · ממלכתי'],['מקיף גימל דתי','עליונה · ממלכתי דתי']].map(function(s){return '<div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);'+(s[2]?'background:var(--pri2)':'')+'"><b>'+s[0]+'</b><span class="note">'+s[1]+'</span></div>';}).join('')+'</div>'+
+ '<div class="fld">כתובת (מולאה לפי המיקום הרשמי – אפשר לתקן)<div class="in">'+ic('pin',16)+'&nbsp;רחוב ומספר · אשדוד</div></div>'+
+ '<div style="display:flex;gap:10px;margin-top:6px"><span class="btn">חזרה</span><span class="btn p" style="flex:1;justify-content:center">המשך</span></div></div>'+
+ '<div style="position:relative;background:#E6EEF6">'+mapBox(900).replace('height:900px','height:100%;position:absolute;inset:0;border-radius:0')+'<div class="card" style="position:absolute;bottom:28px;right:28px;left:28px;display:flex;gap:12px;align-items:center"><span style="width:44px;height:44px;border-radius:12px;background:var(--red2);color:var(--red);display:grid;place-items:center">'+ic('pin')+'</span><div><b>מקיף ג׳ ע״ש רוגוזין</b><div class="note">אשדוד · סמל מוסד 770461 · מיקום מדויק לפי משרד החינוך</div></div><span class="btn s" style="margin-inline-start:auto">ניווט ›</span></div></div></div>';}
+
+var R={dash:function(){dash(false);},en:function(){dash(true);},correct:correct,student:student,admin:admin,pay:pay,signup:signup};
+(R[scr]||R.dash)();
+if(S.get('lab'))document.body.insertAdjacentHTML('beforeend','<span class="label">'+S.get('lab')+'</span>');
+</script>
+</body>
+</html>
