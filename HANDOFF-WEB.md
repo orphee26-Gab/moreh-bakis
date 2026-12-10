@@ -58,6 +58,12 @@ Il ne modifie pas le travail d'Hermès sans l'accord de Gabriel, et met ce fichi
 - Gabriel veut protéger la source du projet. Plan proposé par l'assistant web (document privé de Gabriel) : site déplacé vers Cloudflare Pages, puis dépôt rendu privé ; consignes de l'IA et règles de correction déplacées dans le serveur ; licence « tous droits réservés » ; marque déposée.
 - **Pour Hermes :** si le dépôt devient privé, il te faudra un jeton GitHub sur le Mac pour continuer à tirer et envoyer. Rien n'est changé avant l'accord de Gabriel.
 
+## Fait le 10/12 (13 h 19) : traduction réparée, correction en 2 temps
+- Traduction : `elsOf()` / `salvageEls()` (réponse coupée), `ask(...,{max:8000})`, plus de champ `hand`, `dropHand()` refuse une figure > 50 % de la page, la relecture n'est gardée que si elle garde ≥ 85 % du texte (`nText`).
+- Correction : `selfPrompt()` (étape 1 sans corrigé) puis `copyPrompt(...,own)` (étape 2 : le prof a raison) ; `copyHash` préfixé 'm2'.
+- `applyKey()` garde les questions sans points (`verdict:'nograde'`, points null) ; le prof saisit la note dans le tableau.
+- Tests : e2e13b/e2e14/e2e15 + nouveau e2e16 (ordre self → grade, note ajoutée par le prof 65 → 70) ; essai réel IA sur page dense.
+
 ## Fait le 10/12 (soir) : traduction du polycopié fiabilisée
 - `penErase()` efface l'encre bleue/rouge de la page envoyée à l'IA ; `dropHand()` retire les éléments `hand:true` et normalise les lettres (`fixLabel`).
 - `trPrompt` : glossaire hébreu des maths + `box` et `hand` sur chaque élément ; `proofPrompt` : 2e passe de relecture (même image effacée).
